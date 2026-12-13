@@ -11,6 +11,6 @@ export default defineConfig({
   webServer: {
     command: "npm run start -- -H 127.0.0.1 -p 3100",
     url: "http://127.0.0.1:3100/pt",
-    env: { DATABASE_URL: "" },
+    env: { DATABASE_URL: "", POSTGRES_URL: "", ADMIN_TOKEN: "" },
   },
 })

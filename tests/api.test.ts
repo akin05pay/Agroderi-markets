@@ -8,8 +8,11 @@ import { GET as quotes } from "../src/app/api/v1/quotes/route"
 import { GET as akin } from "../src/app/api/v1/akin/route"
 import { GET, POST, PATCH } from "../src/app/api/admin/route"
 import { db, demoSeries, readSeries } from "../src/lib/store"
+import { connectionSettings, databaseUrl } from "../src/lib/database"
 import { latest } from "../src/lib/market"
 
+delete process.env.POSTGRES_URL
+delete process.env.SUPABASE_CA_CERT
 delete process.env.DATABASE_URL
 delete process.env.ADMIN_TOKEN
 const url = "http://localhost/api/admin"
@@ -27,18 +30,46 @@ test("demo explicit, filters applied, timestamps unknown, writes disabled", asyn
   assert.equal(res.data[0].points[0].observedAt, null)
   assert.equal((await (await akin()).json()).available, false)
 })
+test("Vercel bindings prefer the dedicated URL and enforce remote certificate validation", () => {
+  const pooled = "postgres://user@pool.example.org:6543/postgres?pgbouncer=true&sslmode=require"
+  const explicit = "postgres://user@db.example.org/postgres"
+  try {
+    process.env.POSTGRES_URL = pooled
+    assert.equal(databaseUrl(), pooled)
+    const settings = connectionSettings(pooled)
+    assert.equal(settings.ssl?.rejectUnauthorized, true)
+    assert.equal(new URL(settings.uri).searchParams.has("pgbouncer"), false)
+    process.env.DATABASE_URL = explicit
+    assert.equal(databaseUrl(), explicit)
+    assert.throws(() => connectionSettings("invalid"), /Invalid PostgreSQL configuration/)
+  } finally {
+    delete process.env.POSTGRES_URL
+    delete process.env.DATABASE_URL
+  }
+})
+
 test("PostgreSQL lifecycle: auth, import, deduplication, moderation and distribution", async (t) => {
   const pg = await PGlite.create()
   await pg.exec(readFileSync("supabase/migrations/001_markets.sql", "utf8"))
+  await pg.exec(readFileSync("supabase/migrations/002_runtime.sql", "utf8"))
   const server = new PGLiteSocketServer({ db: pg, port: 0, host: "127.0.0.1" })
   await server.start()
-  process.env.DATABASE_URL = "postgres://postgres@" + server.getServerConn() + "/postgres"
+  process.env.POSTGRES_URL =
+    "postgres://agroderi_runtime@" + server.getServerConn() + "/postgres?pgbouncer=true"
   process.env.ADMIN_TOKEN = randomUUID()
   t.after(async () => {
     await db().end({ timeout: 1 })
     await server.stop()
     await pg.close()
   })
+  const sql = db()
+  // PGlite multiplexes all socket clients over the owner session.
+  await sql`set role agroderi_runtime`
+  const [role] = await sql`select current_user as name`
+  assert.equal(role.name, "agroderi_runtime")
+  await assert.rejects(sql`delete from agro.quotes`, { code: "42501" })
+  await assert.rejects(sql`update agro.quotes set price=price`, { code: "42501" })
+  await assert.rejects(sql`delete from agro.akin`, { code: "42501" })
   const request = (method = "GET", body?: unknown) =>
     new Request(url, {
       method,
@@ -84,6 +115,9 @@ test("PostgreSQL lifecycle: auth, import, deduplication, moderation and distribu
     assert.equal((await PATCH(request("PATCH", decision))).status, 409)
   }
   assert.deepEqual(await (await GET(request())).json(), [])
+  const attempt =
+    await sql`update agro.quotes set status='approved',reviewed_at=now() where status='rejected' returning id`
+  assert.equal(attempt.length, 0)
   const { data, demo } = await (await query("?product=tomate")).json()
   assert.equal(demo, false)
   assert.equal(data.length, 1)

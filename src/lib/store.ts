@@ -1,20 +1,24 @@
 import postgres from "postgres"
+import { databaseUrl, connectionSettings } from "./database"
 import archive from "../../data/archive.json"
 import type { IndexEntry, Series, Product } from "./market"
 import type { Quote } from "./validation"
 
 let connection: postgres.Sql | undefined
 export function db() {
-  const uri = process.env.DATABASE_URL
-  if (!uri) throw new Error("DATABASE_URL missing")
-  return (connection ??= postgres(uri, {
+  if (connection) return connection
+  const value = databaseUrl()
+  if (!value) throw new Error("Missing PostgreSQL configuration")
+  const { uri, ssl } = connectionSettings(value)
+  return (connection = postgres(uri, {
+    ssl,
     max: 2,
     prepare: false,
     idle_timeout: 15,
     connect_timeout: 8,
   }))
 }
-export const isDemo = () => !process.env.DATABASE_URL
+export const isDemo = () => !databaseUrl()
 export function demoSeries() {
   return (archive as Omit<Series, "quality" | "cultivation">[]).map((s) => ({
     ...s,

@@ -52,6 +52,7 @@ test("PostgreSQL lifecycle: auth, import, deduplication, moderation and distribu
   const pg = await PGlite.create()
   await pg.exec(readFileSync("supabase/migrations/001_markets.sql", "utf8"))
   await pg.exec(readFileSync("supabase/migrations/002_runtime.sql", "utf8"))
+  await pg.exec(readFileSync("supabase/migrations/003_agrolink.sql", "utf8"))
   const server = new PGLiteSocketServer({ db: pg, port: 0, host: "127.0.0.1" })
   await server.start()
   process.env.POSTGRES_URL =
@@ -127,4 +128,40 @@ test("PostgreSQL lifecycle: auth, import, deduplication, moderation and distribu
   assert.equal(data[0].points[0].price, fixture.price)
   assert.ok(Date.parse(data[0].points[0].importedAt))
   assert.equal((await (await akin()).json()).available, false)
+
+  // Only a test fixture. Reuse a known archive value to exercise the monthly wire format.
+  const banana = demoSeries().find(
+    (row) => row.product === "banana-prata" && row.frequency === "month",
+  )!
+  const monthly = {
+    ...fixture,
+    product: banana.product,
+    source: "Agrolink",
+    market: "Agrolink-CE",
+    frequency: "month",
+    day: latest(banana)[0],
+    price: latest(banana)[1],
+    cultivation: "unknown",
+    url: "https://www.agrolink.com.br/cotacoes/historico/ce/banana-prata-kg",
+  }
+  for (const invalid of [
+    { region: "SP" },
+    { day: fixture.day },
+    { frequency: "day" },
+    { url: fixture.url },
+    { unit: "un" },
+  ]) {
+    assert.equal((await POST(request("POST", [{ ...monthly, ...invalid }]))).status, 400)
+  }
+  assert.equal((await POST(request("POST", [monthly]))).status, 201)
+  const q = "?product=banana-prata&from=" + monthly.day + "-15"
+  assert.equal((await (await query(q)).json()).count, 0)
+  const [pending] = await (await GET(request())).json()
+  assert.equal(pending.day, monthly.day)
+  assert.equal((await PATCH(request("PATCH", { id: pending.id, status: "approved" }))).status, 200)
+  const [series] = (await (await query(q)).json()).data
+  assert.equal(series.frequency, "month")
+  assert.equal(series.points[0].period, monthly.day)
+  assert.equal(series.points[0].observedAt, null)
+  assert.equal(series.points[0].url, monthly.url)
 })

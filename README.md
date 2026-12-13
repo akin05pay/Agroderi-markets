@@ -34,7 +34,7 @@ Se já houver Chromium instalado, substitua as duas últimas linhas por `CHROMIU
 
 ## Supabase e Vercel
 
-1. Crie um projeto Supabase ou PostgreSQL isolado. Aplique pelo editor SQL, uma única vez e nesta ordem, [001_markets.sql](supabase/migrations/001_markets.sql) e [002_runtime.sql](supabase/migrations/002_runtime.sql). O esquema privado `agro` tem RLS habilitada e não deve ser exposto pela Data API.
+1. Crie um projeto Supabase ou PostgreSQL isolado. Aplique pelo editor SQL, uma única vez e nesta ordem, [001_markets.sql](supabase/migrations/001_markets.sql), [002_runtime.sql](supabase/migrations/002_runtime.sql) e [003_agrolink.sql](supabase/migrations/003_agrolink.sql). O esquema privado `agro` tem RLS habilitada e não deve ser exposto pela Data API.
 2. Use credenciais de servidor. A segunda migração cria o papel restrito `agroderi_runtime` sem senha. Defina uma senha exclusiva para o papel conforme [operação](docs/dados.md#operação) e use a URI desse papel em `DATABASE_URL` na Vercel. Com Supabase use o pooler de transações e TLS com certificado verificado. O cliente desativa prepared statements.
 3. Importe o repositório na Vercel, com preset Next.js, raiz do projeto, Node 24.x, instalação `npm ci` e build `npm run build`. Defina as variáveis abaixo no ambiente correspondente. Localmente use `.env.local`. Mantenha bancos e tokens separados por ambiente.
 4. Faça o deploy e verifique `/pt/tomate`, o sitemap e `/api/v1/quotes`. Antes de publicar dados reais confirme `demo: false`, importe e revise o primeiro boletim. O banco vazio gera telas sem cotações. Uma falha de conexão não deve alternar para dados demonstrativos.
@@ -47,6 +47,10 @@ Se já houver Chromium instalado, substitua as duas últimas linhas por `CHROMIU
 | POSTGRES_URL | Alternativa da integração Supabase na Vercel. Confira o papel e o banco antes de usá-la. Sem ambas as URIs, o modo demonstrativo é ativado e a moderação fica desabilitada. |
 | SUPABASE_CA_CERT | Certificado público da autoridade certificadora do projeto, em PEM, se a cadeia TLS do servidor não usar uma raiz do sistema. |
 | ADMIN_TOKEN | Segredo aleatório de alta entropia com pelo menos 32 caracteres. Sem ele a moderação responde 503. Nunca use o prefixo NEXT_PUBLIC. |
+
+## Piloto Agrolink
+
+O [coletor mensal de banana-prata](docs/dados.md#agrolink) é experimental. Ele exige as dependências Python de `scripts/requirements.txt` e possui testes isolados. Nenhuma série da Agrolink vem pré-carregada. Aplique a migração 003 antes de atualizar uma instância que usa PostgreSQL.
 
 ## Estrutura
 

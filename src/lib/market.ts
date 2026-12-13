@@ -103,6 +103,7 @@ export function comparison(series: Series[], base: Series) {
     (s) =>
       s.product === base.product &&
       s.unit === base.unit &&
+      (s.source === "Agrolink") === (base.source === "Agrolink") &&
       s.quality === base.quality &&
       s.cultivation === base.cultivation,
   )

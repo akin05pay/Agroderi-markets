@@ -6,6 +6,7 @@ import {
   comparison,
   ids,
   monthly,
+  monthlySources,
   moving,
   seasonal,
   stats,
@@ -79,4 +80,19 @@ test("observation times must be zoned, consistent with the day and not in the fu
   assert.ok(check(row.day + "T08:00:00-03:00"))
   assert.ok(!check(row.day + "T08:00:00"))
   assert.ok(!check("2024-01-01T08:00:00Z"))
+})
+
+test("comparisons link only distinct bulletins from the selected month", () => {
+  const s = archive.find((row) => row.frequency === "day")!
+  const points = s.points.map(([day, price], i): Point => [
+    day,
+    price,
+    null,
+    undefined,
+    "https://example.org/" + day.slice(0, 7) + "/" + (i % 2),
+  ])
+  const month = points[0][0].slice(0, 7)
+  const series = { ...s, points, url: points.at(-1)![4]! }
+  assert.deepEqual(monthlySources(series, month), [points[0][4], points[1][4]])
+  assert.deepEqual(monthlySources(s, month), [s.url])
 })

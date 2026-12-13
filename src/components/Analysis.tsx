@@ -11,6 +11,7 @@ import {
   stats,
   seasonal,
   comparison,
+  monthlySources,
   type Lang,
   type Point,
   type Series,
@@ -75,7 +76,12 @@ export function Compare({ s, series, lang }: { s: Series; series: Series[]; lang
                       {num(r.value)}
                     </td>
                     <td>
-                      <a href={r.url}>{r.source}</a>
+                      {monthlySources(r, active).map((url, i, sources) => (
+                        <a key={url} href={url} className="block" target="_blank" rel="noreferrer">
+                          {r.source}
+                          {sources.length > 1 ? " · " + (i + 1) : ""}
+                        </a>
+                      ))}
                     </td>
                   </tr>
                 ))}

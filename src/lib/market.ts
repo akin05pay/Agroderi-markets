@@ -85,6 +85,14 @@ export function monthly(s: Series) {
   }
   return new Map([...buckets].map(([m, v]) => [m, mean(v)]))
 }
+export function monthlySources(s: Series, month: string) {
+  const urls = new Set<string>()
+  for (const [day, , , , url] of s.points) {
+    if (day.slice(0, 7) === month) urls.add(url ?? s.url)
+  }
+  return [...urls]
+}
+
 export function seasonal(s: Series) {
   const buckets = Array.from({ length: 12 }, () => [] as number[])
   for (const [m, value] of monthly(s)) buckets[Number(m.slice(5)) - 1].push(value)

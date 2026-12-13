@@ -32,7 +32,7 @@ export function groupRows(rows: RecordRow[]) {
   const grouped = new Map<string, Series>()
   for (const { day, price, observedAt, importedAt, url, ...meta } of rows) {
     const key = JSON.stringify(meta)
-    if (!grouped.has(key)) grouped.set(key, { ...meta, frequency: "day", url, points: [] })
+    if (!grouped.has(key)) grouped.set(key, { ...meta, url, points: [] })
     const s = grouped.get(key)!
     s.url = url
     s.points.push([day, price, observedAt, importedAt, url])
@@ -76,7 +76,8 @@ export async function readSeries({
   const sql = db()
   // The screener and watchlist only need the last 30 samples of non-focused series.
   const rows = await sql<RecordRow[]>`
- select product,market,region,unit,quality,cultivation,source,url,price::float8,day::text,
+ select product,market,region,unit,quality,cultivation,source,frequency,url,price::float8,
+ case when frequency='month' then to_char(day,'YYYY-MM') else day::text end as day,
  to_char(observed_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"') as "observedAt",
  to_char(imported_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"') as "importedAt"
  from (
@@ -84,11 +85,11 @@ export async function readSeries({
  from agro.quotes where status='approved'
  ${product ? sql`and product=${product}` : sql``}
  ${market ? sql`and market=${market}` : sql``}
- ${from ? sql`and day>=${from}` : sql``}
+ ${from ? sql`and day >= case when frequency='month' then date_trunc('month', ${from}::date)::date else ${from}::date end` : sql``}
  ${to ? sql`and day<=${to}` : sql``}
  ) as published
  ${focus ? sql`where product=${focus} or position_in_series<=30` : sql``}
- order by product,market,region,unit,quality,cultivation,source,day
+ order by product,frequency,market,region,unit,quality,cultivation,source,day
  limit ${limit ?? null} offset ${offset}`
   return groupRows(rows)
 }

@@ -60,3 +60,34 @@ A migração 002 cria o papel de servidor `agroderi_runtime` com leitura das dua
 Em uma sessão administrativa segura de psql, execute `\password agroderi_runtime` e defina a senha sem incluí-la no código ou no histórico de comandos. Na URI do pooler de transações fornecida pelo Supabase, substitua o usuário pelo nome `agroderi_runtime.<referência-do-projeto>` e use a senha do papel codificada para URL. Preserve o host e a porta indicados pelo Supabase. Salve como `DATABASE_URL` sensível na Vercel. As conexões externas validam o certificado TLS. Se necessário, use a CA obtida no painel do projeto em `SUPABASE_CA_CERT`.
 
 Os tokens de gerenciamento da Vercel e do Supabase são usados apenas para provisionamento. Não os envie para o aplicativo. No deploy, valide que `/api/v1/quotes?limit=1` retorna `demo: false`, que `/api/v1/akin` responde e que `/api/admin` sem autenticação retorna 401 quando o token administrativo estiver configurado. O token administrativo é compartilhado nesta versão. Antes de operação multiusuário, adote contas individuais com auditoria, limitação de requisições e rotação de segredos.
+
+## Agrolink
+
+Este piloto cobre **banana-prata em R$/kg** por UF e Brasil. A rota e o formato do histórico são hipóteses de integração baseadas em [um exemplo público de coleta de outros produtos](https://github.com/NataliGomezL/BRA_prices_cattle). A disponibilidade da banana-prata, os termos de uso, a autorização de redistribuição e o HTML atual ainda precisam de verificação no portal. Não há agendamento nem dados da Agrolink no arquivo demonstrativo.
+
+Instale os pacotes opcionais em um ambiente virtual e rode os testes sem rede a partir da raiz.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install -r scripts/requirements.txt
+python3 -m unittest discover -s tests -p 'agrolink_test.py'
+```
+
+Confirme os termos do publicador antes de coletar. O comando abaixo tenta localizar um link único para o Ceará no catálogo público. Imprime JSON na saída padrão, sem gravar no banco.
+
+```sh
+python3 -m scripts.agrolink --state ce --since 2015-01
+```
+
+Se o link não aparecer no catálogo, use a URL real da página em `AGROLINK_URL`. Use apenas o histórico público de banana-prata da UF desejada. Se tiver uma cópia autorizada do HTML com a tabela, use a opção offline. O arquivo deve corresponder à URL indicada.
+
+```sh
+python3 -m scripts.agrolink --url "$AGROLINK_URL"
+python3 -m scripts.agrolink --url "$AGROLINK_URL" --html historico.html
+```
+
+- O modo online consulta robots.txt, respeita proibições e intervalos e limita a consulta a um catálogo e uma página de histórico. Não segue redirecionamentos nem acessa sessões autenticadas. Se houver bloqueio, pare a coleta. O modo offline não faz requisições ao portal.
+- A tabela precisa de cabeçalhos Mês/Ano, Estadual e Nacional, datas MM/AAAA e título de banana-prata por kg. Células vazias ou traços não geram preço. Unidades ambíguas, valores inválidos, datas futuras ou duplicidades interrompem o lote. O mês em curso fica de fora. Confira o preço, a moeda, o produto e o significado de cada coluna na fonte.
+- As observações preservam `frequency=month`, período AAAA-MM, origem, URL, região e unidade. Horário de observação é nulo. Classe e cultivo são desconhecidos. O primeiro dia do mês é somente a chave de armazenamento no PostgreSQL. A tela de revisão e a API mantêm a precisão mensal. A comparação separa Agrolink das centrais de abastecimento. Nenhum valor alimenta o Índice Akin automaticamente.
+- Para um envio autorizado, aplique a migração 003 após as duas anteriores e forneça `ADMIN_TOKEN` ao processo. Acrescente `--submit "$SITE_URL/api/admin"` apontando apenas para o servidor confiável do AgroDeri. Confira as pendências no painel. A série nacional é compartilhada entre as UFs, com duplicatas ignoradas e sem sobrescrever decisões anteriores.

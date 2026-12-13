@@ -35,7 +35,7 @@ export function Compare({ s, series, lang }: { s: Series; series: Series[]; lang
       <div className="flex items-center justify-between flex-wrap gap-3 mb-5">
         <h2 className="flex items-center gap-2">
           <Fruit id={s.product} />
-          {compare} CEASAs · {nameOf(s.product, lang)}
+          {compare} {s.source === "Agrolink" ? "Agrolink" : "CEASAs"} · {nameOf(s.product, lang)}
         </h2>
         {active && (
           <select

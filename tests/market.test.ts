@@ -54,6 +54,7 @@ test("only comparable units, grades and overlapping months", () => {
   assert.equal(comparison(archive, ce).months[0], "2021-12")
   for (const bad of [
     { unit: "dz" },
+    { source: "Agrolink" },
     { cultivation: "organic" as const },
     { quality: "A" },
     { market: ce.market },

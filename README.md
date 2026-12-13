@@ -1,0 +1,57 @@
+# AgroDeri Markets — Powered by AKIN
+
+Terminal de inteligência de preços de alimentos no atacado. A primeira versão cobre 16 produtos brasileiros em BRL, com navegação em português, inglês e espanhol. O projeto não movimenta dinheiro, ordens ou carteiras.
+
+## Executar
+
+Use Node.js 24, npm e Python 3.12. Na raiz do repositório, execute
+
+```sh
+npm ci
+npm run dev
+```
+
+Abra a porta 3000 em `/pt/tomate`, `/en/tomate` ou `/es/tomate`. Sem variáveis, a aplicação usa **dados demonstrativos históricos**. São 11.019 registros de duas planilhas públicas de terceiros, com datas entre 2020 e 2023. Não são preços atuais, nem dados oficiais validados pelo AgroDeri. A [documentação dos dados](docs/dados.md) registra procedência, lacunas, cálculos e importação.
+
+- Use a busca ou Ctrl/⌘ + K para trocar de produto. A estrela edita a lista salva no navegador.
+- O gráfico aceita zoom, cursor, seleção de período, linha, área, barras, média móvel e exportação JSON. A aba Histórico mostra os registros do período.
+- O screener filtra por nome, mercado, categoria e cultivo. Preço e variação são ordenáveis. Confira as unidades e datas antes de interpretar a ordem.
+- Em Comparar, escolha o mês comum às séries disponíveis. O Índice Akin fica vazio até receber a publicação oficial.
+- A lista usa a primeira série disponível de cada produto. Use o seletor ao lado do produto para mudar o mercado no gráfico.
+- A página de cada produto tem HTML renderizado no servidor, URL canônica e versões de idioma. Há também `/sitemap.xml` e `/robots.txt`.
+
+## Validação local
+
+```sh
+npm run typecheck
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+Se já houver Chromium instalado, substitua as duas últimas linhas por `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`. Os testes de API usam PostgreSQL efêmero via PGlite, sem acesso ao banco externo. O Playwright inicia a versão compilada na porta 3100 em modo demonstrativo. Para servir o build manualmente, use `npm start`.
+
+## Supabase e Vercel
+
+1. Crie um projeto Supabase ou PostgreSQL isolado. Aplique uma vez [001_markets.sql](supabase/migrations/001_markets.sql) pelo editor SQL. O esquema privado `agro` tem RLS habilitada e não deve ser exposto pela Data API.
+2. Use credenciais de servidor. Para testar a migração use o proprietário das tabelas. Para publicação configure um papel dedicado com permissões e políticas restritas conforme [operação](docs/dados.md#operação). Com Supabase use o pooler de transações e TLS com certificado verificado. O cliente desativa prepared statements.
+3. Importe o repositório na Vercel, com preset Next.js, raiz do projeto, Node 24.x, instalação `npm ci` e build `npm run build`. Defina as variáveis abaixo no ambiente correspondente. Localmente use `.env.local`. Mantenha bancos e tokens separados por ambiente.
+4. Faça o deploy e verifique `/pt/tomate`, o sitemap e `/api/v1/quotes`. Antes de publicar dados reais confirme `demo: false`, importe e revise o primeiro boletim. O banco vazio gera telas sem cotações. Uma falha de conexão não deve alternar para dados demonstrativos.
+5. O importador Python roda fora da Vercel. Não há coleta periódica automática nem segredos de produção incluídos.
+
+| Variável | Uso |
+| --- | --- |
+| SITE_URL | Origem pública HTTPS sem barra final, definida antes do build. Usa VERCEL_PROJECT_PRODUCTION_URL ou localhost por padrão. |
+| DATABASE_URL | URI PostgreSQL somente no servidor. Ausente ativa o arquivo demonstrativo e desabilita a moderação. |
+| ADMIN_TOKEN | Segredo aleatório de alta entropia com pelo menos 32 caracteres. Sem ele a moderação responde 503. Nunca use o prefixo NEXT_PUBLIC. |
+
+## Estrutura
+
+- `src/app` contém páginas, metadados e rotas HTTP.
+- `src/components` contém as telas, os controles do gráfico e o painel de validação.
+- `src/lib` reúne catálogo, traduções, estatística, validação e persistência.
+- `scripts` contém os fluxos de dados. [Consulte os contratos](docs/dados.md) antes de importar.
+- `tests` cobre cálculos, importadores, migrações, permissões, API e navegação.
+
+Gráficos com [TradingView Lightweight Charts™](https://www.tradingview.com/), Copyright (с) 2025 TradingView, Inc., licença Apache-2.0. As ilustrações de produtos são geradas para a interface e não documentam a qualidade de um lote.

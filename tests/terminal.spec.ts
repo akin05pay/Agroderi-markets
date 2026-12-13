@@ -51,3 +51,22 @@ test("indexable public HTML, sitemap and protected endpoints", async ({ request 
   expect((await request.get("/api/admin")).status()).toBe(503)
   expect((await request.get("/pt/fake")).status()).toBe(404)
 })
+
+test.describe("Android direct link", () => {
+  test.use({
+    userAgent:
+      "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+    viewport: { width: 360, height: 800 },
+    isMobile: true,
+    hasTouch: true,
+  })
+
+  test("loads and refreshes /pt/tomate without visiting the home page", async ({ page }) => {
+    const response = await page.goto("/pt/tomate")
+    expect(response?.status()).toBe(200)
+    await expect(page.getByRole("heading", { name: "Tomate", exact: true })).toBeVisible()
+    await expect(page.locator(".plot canvas").first()).toBeVisible()
+    expect((await page.reload())?.status()).toBe(200)
+    await expect(page.locator(".plot canvas").first()).toBeVisible()
+  })
+})

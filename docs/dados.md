@@ -33,7 +33,31 @@ O gráfico agrupa apenas dados diários do período escolhido, de segunda a domi
 
 Semanas com menos de dois registros ficam fora das velas. São necessárias duas semanas elegíveis, incluindo a mais recente. Do contrário, o gráfico usa área como alternativa. As séries mensais não geram velas. A variação no cabeçalho, as estatísticas, o histórico e o JSON continuam usando observações originais.
 
-### Prévia de negociações
+### Contratos em reais
+
+A prévia está disponível para todos os produtos, mesmo sem série histórica. Nenhuma modalidade implica que exista mercado, contraparte, bolsa, lote oficial ou preço negociável para o produto. Os usuários informam os valores para testar cenários. O terminal não calcula um prêmio justo nem estima a curva futura.
+
+Considere Q como volume, K como preço contratado por unidade, S como preço de referência no vencimento e P como prêmio por unidade. Todas as entradas de preço de um cenário usam a mesma moeda. O resumo calcula o valor nocional Q × K e separa esse valor do resultado.
+
+| Instrumento | Cálculo da simulação |
+| --- | --- |
+| Spot | Valor bruto à vista Q × K em ambas as direções. Não representa lucro. |
+| Termo (forward) | Diferença financeira no vencimento. Comprador recebe Q × (S − K) quando positiva e paga a diferença quando negativa. O vendedor tem o sinal inverso. |
+| Opção europeia | O titular da call tem Q × (máx(S − K, 0) − P). Para put, Q × (máx(K − S, 0) − P). O lançador tem o resultado inverso. O risco de uma call descoberta pode ser ilimitado. |
+| Swap de preço | Um acerto ao fim do período. Quem paga fixo recebe Q × (M − K), com M igual à média variável informada pelo usuário. Quem recebe fixo tem o resultado inverso. |
+| Futuro | Q é o número inteiro de contratos vezes o tamanho de cada lote. Na compra, o ajuste acumulado é Q × (S − K), com S igual ao ajuste final. A venda inverte o sinal. Não modela margens, chamadas ou a sequência dos ajustes diários. |
+
+O vencimento identifica o horizonte do cenário. Não há desconto de fluxos, juros, custos, impostos, frete ou projeção cambial. O resultado de derivativos não inclui a venda física da safra. Cada preço admite até quatro casas decimais. O volume admite três casas em kg, L e t e exige inteiros nas demais unidades.
+
+A taxa USDT/BRL em reais por USDT é obrigatória. Pode vir do painel ou de uma hipótese marcada pelo usuário. Uma taxa vencida ou ausente suspende o resultado automático. A taxa é constante entre os componentes de cada cálculo. Cada atualização válida do painel recalcula os valores automáticos, inclusive no resumo. Uma taxa manual permanece isolada do painel e do histórico.
+
+- Em BRL, o valor de entrada já está em reais.
+- Em USDT, o valor em reais é a entrada multiplicada por USDT/BRL.
+- Em USD, o usuário informa uma taxa USD/BRL independente para converter a entrada em reais. Não se assume paridade entre USD e USDT.
+
+A equivalência em USDT divide o resultado em reais pela taxa USDT/BRL. O cálculo usa inteiros escalados e taxas com até seis casas. Arredonda separadamente o total em centavos e a equivalência em até seis casas de USDT. O formulário não transmite nem armazena os dados do cenário.
+
+### Pedido de cotação física (RFQ)
 
 Preço e quantidade começam vazios. O mercado da tela é apenas uma referência. Uma troca de unidade limpa ambos os campos. A prévia aceita até duas casas decimais em reais e três em kg, L ou t. As demais unidades exigem quantidades inteiras. O cálculo multiplica o preço em centavos pela quantidade e arredonda o total uma vez ao centavo mais próximo. A interface rejeita totais inferiores a meio centavo e produtos fora da precisão inteira segura.
 

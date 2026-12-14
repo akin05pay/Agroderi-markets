@@ -61,10 +61,16 @@ export default function Terminal({ product, series, lang, demo, index }: Props) 
   const [watch, setWatch] = useState(defaults)
   const params = useSearchParams()
   const selected = Number(params.get("series"))
-  const preview = params.get("preview") === "trade"
+  const preview = params.get("preview")
+  function switchPreview() {
+    const url = new URL(window.location.href)
+    url.searchParams.set("preview", preview === "trade" ? "contracts" : "trade")
+    const state = window.history.state?.tradePreview ? { tradePreview: true } : null
+    window.history.replaceState(state, "", url)
+  }
   function openPreview() {
     const url = new URL(window.location.href)
-    url.searchParams.set("preview", "trade")
+    url.searchParams.set("preview", "contracts")
     window.history.pushState({ tradePreview: true }, "", url)
   }
   function closePreview() {
@@ -323,9 +329,11 @@ export default function Terminal({ product, series, lang, demo, index }: Props) 
           </button>
         </footer>
       </main>
-      {preview && (
+      {(preview === "trade" || preview === "contracts") && (
         <TradePreview
-          key={selected}
+          key={selected + preview}
+          contracts={preview === "contracts"}
+          switchPreview={switchPreview}
           lang={lang}
           product={product}
           series={s}

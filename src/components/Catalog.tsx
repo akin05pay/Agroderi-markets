@@ -50,7 +50,7 @@ export function Watch({
   const l = locale(lang),
     { t } = l
   return (
-    <section className="panel watch">
+    <section className="panel watch" id="watchlist" tabIndex={-1}>
       <div className="watch-head">
         <h2>
           <ListFilter size={18} />

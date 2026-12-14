@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react"
 import {
   AreaSeries,
+  CandlestickSeries,
   LineSeries,
   HistogramSeries,
   ColorType,
@@ -10,27 +11,29 @@ import {
   LineStyle,
   type Time,
 } from "lightweight-charts"
-import { moving, type Point, type Lang } from "@/lib/market"
+import { moving, type Point, type Lang, type WeeklyCandle } from "@/lib/market"
 import { locale } from "@/lib/locale"
 
-export type Style = "area" | "line" | "bars"
+export type Style = "area" | "line" | "bars" | "candles"
 export default function Chart({
   points,
   lang,
   style,
   average,
+  candles,
 }: {
   points: Point[]
   lang: Lang
   style: Style
   average: boolean
+  candles?: WeeklyCandle[]
 }) {
   const container = useRef<HTMLDivElement>(null)
   const tooltip = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const host = container.current!,
       tip = tooltip.current!
-    const { code, num, date } = locale(lang)
+    const { code, num, date, t } = locale(lang)
     const chart = createChart(host, {
       autoSize: true,
       layout: {
@@ -79,28 +82,54 @@ export default function Chart({
       priceLineStyle: LineStyle.Dashed,
       lastValueVisible: true,
     }
-    const series =
-      style === "area"
-        ? chart.addSeries(AreaSeries, {
-            ...common,
-            lineColor: color,
-            lineWidth: 2,
-            topColor: "rgba(28,218,149,.36)",
-            bottomColor: "rgba(28,218,149,.01)",
-            pointMarkersVisible: points.length === 1,
-          })
-        : style === "line"
-          ? chart.addSeries(LineSeries, {
+    const times = new Map(candles?.map((c) => [Date.parse(c.last) / 1000, c]))
+    function addSeries() {
+      if (style === "candles" && candles) {
+        const red = "#fa6074"
+        const series = chart.addSeries(CandlestickSeries, {
+          upColor: color,
+          downColor: red,
+          wickUpColor: color,
+          wickDownColor: red,
+          borderVisible: false,
+          priceLineStyle: LineStyle.Dashed,
+        })
+        series.setData(
+          candles.map(({ last, open, high, low, close }) => ({
+            time: (Date.parse(last) / 1000) as Time,
+            open,
+            high,
+            low,
+            close,
+          })),
+        )
+        return series
+      }
+      const series =
+        style === "area"
+          ? chart.addSeries(AreaSeries, {
               ...common,
-              color,
+              lineColor: color,
               lineWidth: 2,
+              topColor: "rgba(28,218,149,.36)",
+              bottomColor: "rgba(28,218,149,.01)",
               pointMarkersVisible: points.length === 1,
             })
-          : chart.addSeries(HistogramSeries, { ...common, color })
+          : style === "line"
+            ? chart.addSeries(LineSeries, {
+                ...common,
+                color,
+                lineWidth: 2,
+                pointMarkersVisible: points.length === 1,
+              })
+            : chart.addSeries(HistogramSeries, { ...common, color })
+      series.setData(mapData(points))
+      return series
+    }
+    const series = addSeries()
     function mapData(p: Point[]) {
       return p.map(([day, value]) => ({ time: (Date.parse(day) / 1000) as Time, value }))
     }
-    series.setData(mapData(points))
     if (average)
       chart
         .addSeries(LineSeries, {
@@ -109,31 +138,68 @@ export default function Chart({
           lastValueVisible: false,
           priceLineVisible: false,
         })
-        .setData(mapData(moving(points, 7)))
+        .setData(
+          mapData(
+            moving(
+              style === "candles" && candles
+                ? candles.map((c): Point => [c.last, c.close])
+                : points,
+              7,
+            ),
+          ),
+        )
     chart.timeScale().fitContent()
     const observer = new ResizeObserver(() => chart.timeScale().fitContent())
     observer.observe(host)
     chart.subscribeCrosshairMove((e) => {
       const row = e.seriesData.get(series)
-      if (!e.point || !row || !("value" in row)) {
+      const week = times.get(Number(e.time))
+      if (!e.point || !row || (!week && !("value" in row))) {
         tip.hidden = true
         return
       }
       tip.hidden = false
-      tip.textContent =
-        date(new Date(Number(e.time) * 1000).toISOString().slice(0, points[0][0].length)) +
-        " · " +
-        num(row.value)
-      tip.style.left =
-        Math.max(0, Math.min(host.clientWidth - tip.offsetWidth, e.point.x + 12)) + "px"
-      tip.style.top = (e.point.y < 55 ? e.point.y + 18 : e.point.y - 46) + "px"
+      if (week) {
+        tip.textContent = [
+          date(week.first) + " – " + date(week.last),
+          week.count + t(" observações", " observations", " observaciones"),
+          t("Abertura ", "Open ", "Apertura ") +
+            num(week.open) +
+            "  ·  " +
+            t("Máx. ", "High ", "Máx. ") +
+            num(week.high),
+          t("Fechamento ", "Close ", "Cierre ") +
+            num(week.close) +
+            "  ·  " +
+            t("Mín. ", "Low ", "Mín. ") +
+            num(week.low),
+        ].join("\n")
+      } else if ("value" in row) {
+        tip.textContent =
+          date(new Date(Number(e.time) * 1000).toISOString().slice(0, points[0][0].length)) +
+          " · " +
+          num(row.value)
+      }
+      const left =
+        e.point.x + tip.offsetWidth + 12 > host.clientWidth
+          ? e.point.x - tip.offsetWidth - 12
+          : e.point.x + 12
+      tip.style.left = Math.max(0, left) + "px"
+      tip.style.top =
+        Math.max(
+          0,
+          Math.min(
+            host.clientHeight - tip.offsetHeight,
+            e.point.y < tip.offsetHeight + 20 ? e.point.y + 18 : e.point.y - tip.offsetHeight - 12,
+          ),
+        ) + "px"
     })
     return () => {
       observer.disconnect()
       chart.remove()
       tip.hidden = true
     }
-  }, [points, lang, style, average])
+  }, [points, lang, style, average, candles])
   return (
     <div className="plot">
       <div ref={container} className="absolute inset-0" />

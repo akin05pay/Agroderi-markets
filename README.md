@@ -15,9 +15,11 @@ Abra a porta 3000 em `/pt/tomate`, `/en/tomate` ou `/es/tomate`. Sem variáveis,
 
 - Em **Culturas e produtos**, filtre por categoria ou busque nomes nos três idiomas. Produtos sem série ficam disponíveis para acompanhamento e simulação, sem preço presumido.
 - Em **Barter**, informe o custo dos insumos em BRL ou USDT e o preço líquido em reais por unidade. Acrescente a colheita estimada para comparar o saldo com e sem preço acordado para parte da safra. O cálculo é educativo e permanece no dispositivo.
+- Em **Negociações · Prévia**, simule uma compra ou venda com quantidade, unidade, preço em reais e prazo de entrega. Revise o valor bruto, edite os dados ou abra o simulador de barter. A prévia indica quais etapas ainda estão em desenvolvimento. Não há envio ou registro de propostas, contas de corretora ou conexão de carteira.
+- Abra `/pt/tomate?preview=trade` ou `/pt/soja?preview=trade` para demonstrar o fluxo com e sem série histórica. O link preserva o produto e aceita o parâmetro `series` para escolher o mercado. Os valores informados ficam apenas na memória da tela e são descartados ao fechá-la.
 - O painel de USDT tenta atualizar a cada minuto enquanto a página estiver visível. Confira fonte, horário UTC e disponibilidade. A tela não converte observações históricas com a taxa atual.
 - Use a busca ou Ctrl/⌘ + K para trocar de produto. A estrela edita a lista salva no navegador.
-- O gráfico aceita zoom, cursor, seleção de período, linha, área, barras, média móvel e exportação JSON. A aba Histórico mostra os registros do período.
+- O gráfico aceita zoom, cursor, seleção de período, linha, área, barras, velas semanais, média móvel e exportação JSON. Toque em **Velas semanais** para conferir o cálculo. No celular, o ícone de lista leva aos favoritos e o de expansão abre o gráfico em tela cheia. A aba Histórico mostra os registros do período.
 - O screener filtra por nome, mercado, categoria e cultivo. Preço e variação são ordenáveis. Confira as unidades e datas antes de interpretar a ordem.
 - Em Comparar, escolha o mês comum às séries disponíveis. O Índice Akin fica vazio até receber a publicação oficial.
 - A lista usa a primeira série disponível de cada produto. Use o seletor ao lado do produto para mudar o mercado no gráfico.

@@ -23,9 +23,21 @@ O gerador valida os dois SHA-256 antes de ler as planilhas e substitui `data/arc
 
 ## Metodologia
 
-A variação compara as últimas duas observações da série. Cada ponto tem seu próprio período, que pode ser diário ou mensal. A mudança de período do gráfico afeta as estatísticas e o histórico exibidos. A média móvel aritmética usa sete observações visíveis. O desvio padrão é populacional, em reais por unidade. Para sazonalidade, calculamos a média em cada ano-mês disponível e depois a média desses resultados para cada mês do calendário. Não há correção monetária nem ponderação por volume.
+A variação compara as últimas duas observações da série. Cada ponto tem seu próprio período, que pode ser diário ou mensal. A mudança de período do gráfico afeta as estatísticas e o histórico exibidos. A média móvel aritmética usa sete observações do período ou, no modo de velas, sete fechamentos semanais disponíveis. O desvio padrão é populacional, em reais por unidade. Para sazonalidade, calculamos a média em cada ano-mês disponível e depois a média desses resultados para cada mês do calendário. Não há correção monetária nem ponderação por volume.
 
 A comparação reúne o mesmo produto, unidade, qualidade e cultivo no mesmo mês. Usa o preço mensal publicado ou a média simples dos registros diários disponíveis. Pode haver amostras incompletas. A qualidade desconhecida permite somente uma comparação indicativa. O painel não converte caixas, dúzias ou unidades em kg.
+
+### Velas semanais
+
+O gráfico agrupa apenas dados diários do período escolhido, de segunda a domingo em UTC. A abertura e o fechamento correspondem à primeira e à última observação disponíveis na semana. A máxima e a mínima correspondem aos extremos observados. A vela fica na data da última observação. O cursor mostra as datas e a contagem de dias usados. Não há inferência de preço intradiário, volume, negócio ou dia ausente.
+
+Semanas com menos de dois registros ficam fora das velas. São necessárias duas semanas elegíveis, incluindo a mais recente. Do contrário, o gráfico usa área como alternativa. As séries mensais não geram velas. A variação no cabeçalho, as estatísticas, o histórico e o JSON continuam usando observações originais.
+
+### Prévia de negociações
+
+Preço e quantidade começam vazios. O mercado da tela é apenas uma referência. Uma troca de unidade limpa ambos os campos. A prévia aceita até duas casas decimais em reais e três em kg, L ou t. As demais unidades exigem quantidades inteiras. O cálculo multiplica o preço em centavos pela quantidade e arredonda o total uma vez ao centavo mais próximo. A interface rejeita totais inferiores a meio centavo e produtos fora da precisão inteira segura.
+
+O total bruto exclui frete, impostos, custos e ajustes por prazo. A estimativa em USDT divide o total em reais pela taxa USDT/BRL vigente e desaparece se a taxa expirar. O navegador não envia os dados simulados para a API. O resumo e o simulador de barter são independentes.
 
 ## Ingestão dos boletins
 

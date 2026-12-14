@@ -361,9 +361,70 @@ h1,
   pointer-events: none;
   z-index: 5;
   border-radius: 5px;
-  white-space: nowrap;
+  white-space: pre-line;
+  line-height: 1.6;
+  max-width: 100%;
+}
+.phone-label {
+  display: none;
+}
+html:has(dialog[open], .chart-card.large) {
+  overflow: hidden;
+}
+.tools .popover {
+  width: 210px;
+}
+.tools .popover small {
+  white-space: normal;
+  font-size: 12px;
+}
+.chart-foot {
+  padding: 10px var(--pad);
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.chart-foot > span,
+.chart-foot summary {
+  display: flex;
+  align-items: center;
+  color: #b0bfd0;
+  font-size: 13px;
+  gap: 7px;
+  min-height: 42px;
+}
+.chart-foot details {
+  position: relative;
+}
+.chart-foot summary {
+  cursor: pointer;
+  list-style: none;
+}
+.chart-foot summary::-webkit-details-marker {
+  display: none;
+}
+.chart-foot details[open] summary {
+  color: var(--green);
+}
+.chart-foot p {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  width: min(340px, 82vw);
+  background: var(--hover);
+  padding: 15px;
+  border: 1px solid #324050;
+  border-radius: 10px;
+  z-index: 1;
+  color: #c1cedd;
+  font-size: 13px;
+  box-shadow: 0 10px 24px #0006;
 }
 .large {
+  overflow-y: auto;
+  padding-bottom: env(safe-area-inset-bottom);
   position: fixed;
   inset: 0;
   z-index: 60;
@@ -689,16 +750,47 @@ footer {
   .actions button .lucide-globe {
     display: none;
   }
+  .top {
+    padding-block: 6px;
+  }
+  main {
+    padding-bottom: calc(65px + env(safe-area-inset-bottom));
+  }
   nav {
+    position: fixed;
+    z-index: 45;
+    inset: auto 0 0;
+    height: calc(60px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--line);
+    background: #0f151d;
     gap: 0;
-    justify-content: space-between;
+    box-shadow: 0 -5px 15px #06090e4d;
+  }
+  nav button {
+    flex-direction: column;
+    flex: 1;
+    gap: 5px;
+  }
+  nav svg {
+    width: 21px;
+    height: 21px;
+  }
+  nav .active:after {
+    top: -1px;
+    bottom: auto;
+    left: 18%;
+    right: 18%;
+  }
+  .phone-label {
+    display: block;
+  }
+  .wide-label {
+    display: none;
   }
   nav button,
   .tabs button {
     font-size: 12px;
-  }
-  nav svg {
-    display: none;
   }
   .badge {
     font-size: 10px;
@@ -727,7 +819,8 @@ footer {
   }
   .toolbar {
     flex-wrap: wrap;
-    row-gap: 14px;
+    row-gap: 1px;
+    padding-block: 3px;
     font-size: 12px;
   }
   .ranges {
@@ -735,7 +828,7 @@ footer {
     justify-content: space-between;
   }
   .ranges button {
-    padding: 4px 9px;
+    padding: 7px 8px;
   }
   .tools {
     gap: 22px;
@@ -745,7 +838,59 @@ footer {
   }
   .plot {
     margin: 8px 5px;
-    height: clamp(240px, 34vh, 340px);
+  }
+  /* Fit the chart above the bottom bar, allowing longer crop names to wrap. */
+  .chart-card:not(.large) {
+    display: flex;
+    flex-direction: column;
+    min-height: min(820px, calc(100svh - 236px - env(safe-area-inset-bottom)));
+  }
+  .chart-card:not(.large) .plot {
+    flex: 1 0 125px;
+    height: auto;
+  }
+  .toolbar > div:last-child {
+    gap: 5px;
+  }
+  .toolbar button {
+    min-height: 34px;
+  }
+  .toolbar > div:last-child button {
+    width: 33px;
+  }
+  .chart-foot {
+    padding: 8px 10px;
+  }
+  .chart-foot > span,
+  .chart-foot summary {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .quote-head {
+    padding-top: 11px;
+  }
+  .price-line {
+    margin-top: 6px;
+    row-gap: 3px;
+  }
+  .price-line small {
+    font-size: 11px;
+  }
+  .market-tools .open-catalog {
+    min-height: 34px;
+  }
+  .chart-card .location {
+    font-size: 12px;
+    min-height: 30px;
+  }
+  .chart-card .quote-head .sep {
+    display: none;
+  }
+  .chart-card .quote-head .location {
+    margin-left: auto;
+  }
+  .chart-card .tools .popover {
+    top: calc(100% + 4px);
   }
   .tabs {
     gap: 0;
@@ -1095,7 +1240,7 @@ footer {
 @media (max-width: 825px) {
   .market-tools {
     gap: 8px;
-    padding: 9px 0 12px;
+    padding: 6px 0 9px;
   }
   .usdt-ticker {
     order: 3;
@@ -1144,6 +1289,19 @@ footer {
   }
 }
 @media (max-width: 390px) {
+  .chart-card .quote-head {
+    padding-inline: 10px;
+  }
+  .chart-card .quote-head > div:first-child {
+    gap: 6px;
+  }
+  .chart-card .title {
+    gap: 4px;
+  }
+  .chart-card .location {
+    gap: 3px;
+  }
+  .chart-foot summary svg:first-child,
   .market-tools .badge svg,
   .open-catalog svg:last-child {
     display: none;
@@ -1189,4 +1347,39 @@ footer {
 }
 .hedge .barter-values strong.shortfall {
   color: #ff9e94;
+}
+
+@media (max-width: 345px) {
+  .chart-card .location svg:first-child {
+    display: none;
+  }
+  .chart-card .toolbar {
+    padding-inline: 9px;
+  }
+  .chart-card .tools {
+    gap: 12px;
+  }
+  .ranges button {
+    padding-inline: 7px;
+  }
+  .chart-foot {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .chart-foot summary {
+    font-size: 11px;
+    gap: 3px;
+  }
+}
+@media (max-width: 700px) and (max-height: 700px) {
+  .chart-card .quote-head {
+    padding-block: 6px;
+  }
+  .chart-card .plot {
+    margin-block: 3px;
+  }
+  .market-tools {
+    gap: 3px;
+    padding-block: 4px;
+  }
 }

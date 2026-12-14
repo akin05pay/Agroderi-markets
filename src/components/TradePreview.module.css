@@ -1,0 +1,261 @@
+.trigger,
+.primary {
+  background: var(--green);
+  color: #032419;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 660;
+  min-height: 43px;
+  padding: 0 15px;
+  gap: 10px;
+}
+.trigger:hover,
+.primary:not(:disabled):hover {
+  color: #032419;
+  background: #65ebbc;
+}
+.trigger span {
+  font-size: 10px;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  padding: 3px 5px;
+  border-radius: 5px;
+  background: #00614431;
+}
+.sheet {
+  width: min(96vw, 462px);
+  max-height: 94dvh;
+  padding: 0;
+  background: #131b25;
+  border: 1px solid #2d3948;
+  border-radius: 20px;
+  overscroll-behavior: contain;
+  box-shadow: 0 16px 72px #0009;
+}
+.sheet::backdrop {
+  background: #03060b98;
+  backdrop-filter: none;
+}
+.content {
+  padding: 22px;
+}
+.top,
+.product,
+.sides,
+.next {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.top {
+  justify-content: space-between;
+}
+.top button {
+  background: var(--line);
+  border-radius: 50%;
+  height: 36px;
+  width: 36px;
+  flex: none;
+}
+.kicker {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--green);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.top h2 {
+  font-size: 23px;
+  line-height: 1.3;
+  margin-top: 3px;
+  outline: none;
+}
+.sheet p {
+  font-size: 13px;
+  line-height: 1.45;
+  margin-top: 6px;
+}
+.product {
+  padding: 11px 0;
+  margin: 6px 0 12px;
+  border-bottom: 1px solid #2b3745;
+}
+.product strong {
+  font-weight: 600;
+  font-size: 16px;
+}
+.product small {
+  color: #b6c2d2;
+  text-align: right;
+  margin-left: auto;
+  overflow-wrap: anywhere;
+}
+.sides {
+  padding: 4px;
+  background: #090e15;
+  border-radius: 10px;
+}
+.sides button {
+  flex: 1;
+  border-radius: 7px;
+  height: 39px;
+  font-size: 13px;
+}
+.sides [aria-pressed="true"] {
+  color: #55e9b8;
+  background: #12372f;
+  box-shadow: inset 0 0 0 1px #22634e;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 0;
+  align-items: end;
+}
+.fields label {
+  color: #c3d0df;
+  font-size: 12px;
+  font-weight: 500;
+}
+.fields input,
+.fields select {
+  width: 100%;
+  display: block;
+  margin-top: 5px;
+  height: 44px;
+  font-size: 16px;
+  padding-inline: 10px;
+}
+.fields [aria-invalid="true"] {
+  border-color: #ff697a;
+}
+.primary,
+.secondary {
+  width: 100%;
+  height: 46px;
+}
+.primary {
+  margin-top: 18px;
+}
+.primary:disabled {
+  opacity: 1;
+  color: #9aabba;
+  background: #263444;
+}
+.secondary {
+  margin: 3px 0;
+  font-size: 13px;
+  color: #cbd7e6;
+}
+.next {
+  align-items: flex-start;
+  padding: 14px;
+  background: #1a2532;
+  border-radius: 10px;
+}
+.next svg {
+  color: #98b9ed;
+  margin-top: 2px;
+}
+.next strong {
+  font-size: 13px;
+  color: #bdd4f8;
+  font-weight: 600;
+}
+.next p {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #afbed0;
+}
+.summary > div {
+  margin-top: 9px;
+}
+.summary > div:last-child {
+  font-size: 17px;
+  padding-top: 13px;
+  border-top: 1px solid #2b3745;
+  margin-top: 14px;
+  font-weight: 610;
+}
+.summary > div:last-child dd {
+  color: var(--green);
+}
+.rate {
+  background: #0b1118;
+  padding: 10px 12px;
+  margin-top: 14px;
+  border-radius: 10px;
+}
+.rate p {
+  margin: 0 0 4px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.rate strong {
+  color: var(--bright);
+  font-weight: 560;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .trigger {
+    font-size: 13px;
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .trigger span {
+    font-size: 9px;
+  }
+  .sheet {
+    margin: auto 0 0;
+    max-width: none;
+    width: 100%;
+    max-height: 94dvh;
+    border-radius: 22px 22px 0 0;
+    border-bottom: none;
+  }
+  .content {
+    padding: 10px 16px calc(15px + env(safe-area-inset-bottom));
+  }
+  .content::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin: 0 auto 11px;
+    background: #45505b;
+    border-radius: 4px;
+  }
+  .top h2 {
+    font-size: 21px;
+  }
+  .sheet[open] {
+    animation: rise 180ms ease-out;
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(22%);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open] {
+    animation: none;
+  }
+}
+@media (max-width: 380px) {
+  .trigger svg {
+    display: none;
+  }
+  .fields select {
+    font-size: 14px;
+    padding-inline: 6px;
+  }
+}

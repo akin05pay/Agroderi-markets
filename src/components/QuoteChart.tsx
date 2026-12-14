@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from "react"
 import {
   AreaChart,
   ChartColumn,
+  ListFilter,
+  ChartCandlestick,
+  Info,
   LineChart,
   ChevronDown,
   Star,
@@ -12,10 +15,11 @@ import {
   ChartNoAxesCombined,
   CalendarDays,
 } from "lucide-react"
-import { type Series, type Lang, latest, nameOf, windowed } from "@/lib/market"
+import { type Series, type Lang, latest, nameOf, windowed, weeklyCandles } from "@/lib/market"
 import { locale } from "@/lib/locale"
 import Chart, { type Style } from "./Chart"
 import { Delta, Fruit } from "./Basics"
+import { TradeButton } from "./TradePreview"
 import { Analysis } from "./Analysis"
 
 export default function QuoteChart({
@@ -27,6 +31,7 @@ export default function QuoteChart({
   toggle,
   search,
   demo,
+  preview,
 }: {
   options: Series[]
   select: (n: number) => void
@@ -36,17 +41,33 @@ export default function QuoteChart({
   toggle: () => void
   search: () => void
   demo: boolean
+  preview: () => void
 }) {
   const l = locale(lang),
     { t, num, unit } = l
   const [months, setMonths] = useState(s.frequency === "month" ? 0 : 12)
   const [average, setAverage] = useState(false)
-  const [style, setStyle] = useState<Style>("area")
+  const [preferred, setStyle] = useState<Style>(s.frequency === "day" ? "candles" : "area")
   const [large, setLarge] = useState(false)
   const [menu, setMenu] = useState(false)
   const points = useMemo(() => windowed(s.points, months), [months, s])
   const p = latest(s)
+  const candles = useMemo(
+    () => (s.frequency === "day" ? weeklyCandles(points) : []),
+    [points, s.frequency],
+  )
+  // Avoid ending the chart on an older close when the latest week has only one observation.
+  const canGroup = candles.length >= 2 && candles.at(-1)?.last === p[0]
+  const style = preferred === "candles" && !canGroup ? "area" : preferred
+  const weekly = style === "candles"
+  const canAverage = (weekly ? candles.length : points.length) >= 7
+  const frequency = weekly
+    ? t("Velas semanais", "Weekly candles", "Velas semanales")
+    : s.frequency === "day"
+      ? t("Diário", "Daily", "Diario")
+      : t("Mensal", "Monthly", "Mensual")
   const styles = [
+    ["candles", ChartCandlestick, t("Velas semanais", "Weekly candles", "Velas semanales")],
     ["area", AreaChart, t("Área", "Area", "Área")],
     ["line", LineChart, t("Linha", "Line", "Línea")],
     ["bars", ChartColumn, t("Barras", "Bars", "Barras")],
@@ -54,7 +75,7 @@ export default function QuoteChart({
   const Icon = styles.find((x) => x[0] === style)![1]
   useEffect(() => {
     function escape(e: KeyboardEvent) {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !document.querySelector("dialog[open]")) {
         setLarge(false)
         setMenu(false)
       }
@@ -93,6 +114,12 @@ export default function QuoteChart({
   return (
     <>
       <section className={"panel chart-card " + (large ? "large" : "")}>
+        {large && (
+          <div className={"badge self-start m-2 mb-0 " + (demo ? "demo" : "")}>
+            <Info size={14} />
+            {demo ? l.demo : s.source}
+          </div>
+        )}
         <div className="quote-head">
           <div className="flex items-center gap-3 flex-wrap">
             <button onClick={search} className="title">
@@ -145,6 +172,10 @@ export default function QuoteChart({
             <small>
               <CalendarDays size={14} />
               {l.date(p[0])}
+              {weekly &&
+                " · " +
+                  t("var. desde ", "change since ", "var. desde ") +
+                  new Date(s.points.at(-2)![0]).toLocaleDateString(l.code, { timeZone: "UTC" })}
             </small>
           </div>
         </div>
@@ -172,6 +203,8 @@ export default function QuoteChart({
                   {styles.map(([key, Symbol, name]) => (
                     <button
                       key={key}
+                      disabled={key === "candles" && !canGroup}
+                      aria-pressed={key === style}
                       onClick={() => {
                         setStyle(key)
                         setMenu(false)
@@ -181,38 +214,103 @@ export default function QuoteChart({
                       {name}
                     </button>
                   ))}
+                  {!canGroup && (
+                    <small className="muted">
+                      {t(
+                        "Velas exigem ao menos duas semanas com dois dias observados, incluindo a última.",
+                        "Candles require at least two weeks with two observed days, including the latest week.",
+                        "Las velas requieren al menos dos semanas con dos días observados, incluida la última.",
+                      )}
+                    </small>
+                  )}
                 </div>
               )}
             </div>
             <button
-              aria-pressed={average && points.length >= 7}
-              disabled={points.length < 7}
+              aria-pressed={average && canAverage}
+              disabled={!canAverage}
               onClick={() => setAverage(!average)}
-              title={t(
-                "Média móvel de 7 observações",
-                "7-observation moving average",
-                "Media móvil de 7 observaciones",
-              )}
+              title={
+                weekly
+                  ? t(
+                      "Média dos últimos 7 fechamentos semanais disponíveis",
+                      "Average of the last 7 available weekly closes",
+                      "Media de los últimos 7 cierres semanales disponibles",
+                    )
+                  : t(
+                      "Média móvel de 7 observações",
+                      "7-observation moving average",
+                      "Media móvil de 7 observaciones",
+                    )
+              }
             >
               <ChartNoAxesCombined size={18} />
-              {average && points.length >= 7
+              {average && canAverage
                 ? t("MM 7", "MA 7", "MM 7")
                 : t("Indicadores", "Indicators", "Indicadores")}
             </button>
           </div>
           <div className="flex ml-auto gap-3">
+            {!large && (
+              <button
+                className="phone-label"
+                aria-label={t("Ver minha lista", "View watchlist", "Ver mi lista")}
+                onClick={() => {
+                  const list = document.getElementById("watchlist")
+                  list?.focus({ preventScroll: true })
+                  list?.scrollIntoView({ block: "start" })
+                }}
+              >
+                <ListFilter size={18} className="mx-auto" />
+              </button>
+            )}
             <button title={t("Baixar JSON", "Download JSON", "Descargar JSON")} onClick={download}>
               <Download size={17} />
             </button>
             <button
-              title={t("Tela cheia", "Fullscreen", "Pantalla completa")}
+              title={
+                large
+                  ? t("Sair da tela cheia", "Exit fullscreen", "Salir de pantalla completa")
+                  : t("Tela cheia", "Fullscreen", "Pantalla completa")
+              }
+              aria-pressed={large}
               onClick={() => setLarge(!large)}
             >
               {large ? <Minimize size={17} /> : <Maximize size={17} />}
             </button>
           </div>
         </div>
-        <Chart points={points} lang={lang} style={style} average={average && points.length >= 7} />
+        <Chart
+          points={points}
+          lang={lang}
+          style={style}
+          candles={weekly ? candles : undefined}
+          average={average && canAverage}
+        />
+        <div className="chart-foot">
+          {weekly ? (
+            <details>
+              <summary>
+                <ChartCandlestick size={16} />
+                {frequency}
+                <Info size={14} />
+              </summary>
+              <p>
+                {t(
+                  "Cada vela reúne pelo menos dois dias da mesma semana, de segunda a domingo. Abertura e fechamento usam a primeira e a última observação disponíveis no recorte. Máxima e mínima são os extremos observados. Não há dados intradiários.",
+                  "Each candle groups at least two days in a Monday–Sunday week. Open and close are the first and last observations in range. High and low are observed extremes. No intraday data.",
+                  "Cada vela agrupa al menos dos días de una semana de lunes a domingo. Apertura y cierre son la primera y la última observación del periodo. Máximo y mínimo son los extremos observados. No hay datos intradía.",
+                )}
+              </p>
+            </details>
+          ) : (
+            <span>
+              <Icon size={16} />
+              {frequency}
+            </span>
+          )}
+          <TradeButton lang={lang} open={preview} />
+        </div>
       </section>
       <Analysis s={s} points={points} lang={lang} />
     </>

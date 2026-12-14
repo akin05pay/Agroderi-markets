@@ -69,3 +69,15 @@ export function balances(
     with: money(fixed * price + (harvest - fixed) * lower - cost),
   }
 }
+
+// A hypothetical lot in BRL. Use integer cents and round only once, at the lot boundary.
+export function lotEstimate(quantity: string, price: string, unit: Unit) {
+  const volume = readAmount(quantity, precision(unit))
+  const amount = readAmount(price, 2)
+  if (!volume || !amount) return null
+  const scale = 10 ** precision(unit)
+  const scaled = Math.round(volume * scale) * Math.round(amount * 100)
+  if (!Number.isSafeInteger(scaled)) return null
+  const cents = Math.round(scaled / scale)
+  return cents > 0 ? { volume, amount, total: cents / 100 } : null
+}

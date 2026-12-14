@@ -95,3 +95,46 @@ export function comparison(series: Series[], base: Series) {
     .filter((m) => grouped.some((x) => x.s.market !== base.market && x.months.has(m)))
   return { months, grouped }
 }
+
+// Each input series is ordered oldest first. Use UTC Monday boundaries across years.
+// Keep the actual first and last dates, even if the selected window cuts a week short.
+export type WeeklyCandle = {
+  first: string
+  last: string
+  count: number
+  open: number
+  high: number
+  low: number
+  close: number
+}
+
+export function weeklyCandles(points: Point[]) {
+  const weeks: WeeklyCandle[] = []
+  let previous = ""
+  for (const [day, value] of points) {
+    const last = weeks.at(-1)
+    if (day.length !== 10 || (last && day <= last.last)) return []
+    const date = new Date(day)
+    date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7))
+    const key = date.toISOString().slice(0, 10)
+    if (!last || key !== previous) {
+      weeks.push({
+        first: day,
+        last: day,
+        count: 1,
+        open: value,
+        high: value,
+        low: value,
+        close: value,
+      })
+      previous = key
+    } else {
+      last.last = day
+      last.count++
+      last.high = Math.max(last.high, value)
+      last.low = Math.min(last.low, value)
+      last.close = value
+    }
+  }
+  return weeks.filter((week) => week.count >= 2)
+}

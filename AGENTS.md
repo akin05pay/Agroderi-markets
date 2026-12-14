@@ -24,3 +24,4 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Não grave credenciais no Git. Use o PGlite efêmero nos testes de banco. Mantenha importações pendentes até revisão e mudanças de esquema em migrações novas.
 - Ao adicionar produtos, atualize os três idiomas, o mapa de imagens, o catálogo e os testes. Preserve a atribuição do TradingView.
 - Mantenha o escopo informativo. Não implemente depósitos, execução de ordens ou carteiras transacionais.
+- Preserve a referência USDT/BRL no terminal, com fonte, horário e expiração. Nunca substitua USDT por USD nem use câmbio atual para reprecificar o histórico. Mantenha o barter como simulação local separada de cotações verificadas.

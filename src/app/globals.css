@@ -95,8 +95,8 @@ main {
 .top,
 .actions,
 nav,
-.status,
-.status span,
+.market-tools,
+.badge,
 .price-line,
 .tools,
 .toolbar,
@@ -215,30 +215,8 @@ kbd {
   padding: 10px;
   white-space: nowrap;
 }
-.status {
-  height: 58px;
-  gap: 13px;
-  font-size: 13px;
-  color: var(--sub);
-}
-.status span {
-  gap: 8px;
-}
-.dot {
-  height: 7px;
-  width: 7px;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 0 4px #29d69c11;
-  margin-left: 4px;
-}
-.divider {
-  color: #526074;
-}
-.status button {
-  color: #d8e0eb;
-}
 .badge {
+  gap: 6px;
   font-size: 12px;
   padding: 4px 10px;
   color: var(--green);
@@ -492,7 +470,7 @@ h1,
   margin-top: 3px;
 }
 .row:hover,
-.results > div:hover,
+.crop-grid > *:hover,
 tbody tr:hover {
   background: var(--hover);
 }
@@ -619,10 +597,6 @@ dialog::backdrop {
   overflow-y: auto;
   margin-top: 10px;
 }
-.results > div {
-  border-bottom: 1px solid var(--line);
-  padding: 10px;
-}
 footer {
   gap: 20px;
   font-size: 11px;
@@ -726,15 +700,6 @@ footer {
   nav svg {
     display: none;
   }
-  .status {
-    height: 46px;
-    font-size: 11px;
-    gap: 8px;
-  }
-  .status .divider,
-  .status button {
-    display: none;
-  }
   .badge {
     font-size: 10px;
     padding: 4px 6px;
@@ -810,4 +775,418 @@ footer {
   .filters > * {
     max-width: 100%;
   }
+}
+/* A separate reference strip keeps USDT out of historical farm prices. */
+.market-tools,
+.usdt-ticker,
+.usdt-ticker small,
+.usdt-ticker a,
+.picker-filter {
+  display: flex;
+  align-items: center;
+}
+.market-tools {
+  min-height: 66px;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 9px 0;
+}
+.market-tools .badge {
+  margin-left: auto;
+}
+.open-catalog {
+  font-weight: 570;
+  font-size: 13px;
+  color: var(--bright);
+  padding: 10px 13px;
+  background: var(--card);
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+.usdt-ticker {
+  font-size: 12.5px;
+  gap: 10px;
+  flex-wrap: wrap;
+  line-height: 1.2;
+}
+.usdt-ticker strong {
+  font:
+    550 14px "IBM Plex Mono",
+    monospace;
+  color: var(--bright);
+}
+.usdt-ticker button {
+  color: var(--sub);
+  height: 34px;
+  width: 32px;
+}
+.usdt-ticker small {
+  font-size: 11px;
+  color: var(--sub);
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.usdt-ticker a {
+  gap: 2px;
+  color: #bed1de;
+}
+.usdt-mark {
+  display: grid;
+  place-items: center;
+  background: #12846c;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+}
+.crop-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 30%;
+  color: #66dbae;
+  background: #15362f;
+}
+.group-3,
+.group-5 {
+  color: #f3bf65;
+  background: #372e1d;
+}
+.group-6 {
+  color: #ff9d8c;
+  background: #382229;
+}
+.group-7,
+.group-8 {
+  color: #9ec9fb;
+  background: #172c46;
+}
+.crop-picker {
+  width: min(94vw, 640px);
+  max-height: 94dvh;
+}
+.picker-filter {
+  justify-content: space-between;
+  margin-top: 12px;
+  gap: 8px;
+}
+.picker-filter select {
+  min-width: 0;
+  max-width: 80%;
+}
+.picker-filter small,
+.crop-grid small {
+  color: var(--sub);
+  font-size: 11px;
+  display: block;
+}
+.crop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(212px, 100%), 1fr));
+  gap: 7px;
+}
+.crop-grid > * {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #131e29;
+  border-radius: 8px;
+  padding: 7px 10px;
+  min-height: 46px;
+  font-size: 13px;
+}
+.crop-grid a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--bright);
+  font-weight: 510;
+}
+.crop-grid button {
+  width: 34px;
+  height: 36px;
+}
+.crop-grid a:hover {
+  color: var(--green);
+}
+.crop-picker h3,
+.unquoted h3 {
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  font-weight: 620;
+  color: var(--green);
+  margin: 16px 0 9px;
+}
+.crop-picker h3 span {
+  font-weight: 400;
+  color: var(--sub);
+  margin-left: 4px;
+}
+.crop-picker .results {
+  max-height: min(55dvh, 550px);
+  padding-right: 5px;
+}
+.row .no-quote {
+  grid-column: 2/-1;
+  font: 12px var(--font-sans);
+  color: var(--sub);
+}
+.row > span:first-child > span:last-child {
+  min-width: 0;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.row {
+  min-height: 63px;
+  height: auto;
+  padding-block: 7px;
+}
+.barter-kicker,
+.barter summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  color: var(--green);
+  font-size: 13px;
+}
+.barter h2 {
+  font-size: clamp(19px, 2vw, 24px);
+  margin: 9px 0 5px;
+}
+.barter p {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.barter-grid,
+.barter-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.barter label {
+  color: #c7d6e1;
+  font-size: 13px;
+  font-weight: 520;
+}
+.barter input:not([type="checkbox"]),
+.barter select {
+  width: 100%;
+  min-width: 0;
+  display: block;
+  margin-top: 7px;
+  font-size: 15px;
+  min-height: 44px;
+}
+.barter .crop-select {
+  position: relative;
+  display: block;
+}
+.barter .crop-select > span {
+  position: absolute;
+  top: 50%;
+  left: 11px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.barter .crop-select select {
+  padding-left: 43px;
+}
+.barter input[aria-invalid="true"] {
+  border-color: #ed9372;
+}
+.barter-currency {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 93px;
+  gap: 6px;
+}
+.barter-wide {
+  grid-column: 1/-1;
+}
+.barter .fx-input {
+  display: grid;
+  gap: 8px;
+  background: var(--bg);
+  padding: 14px;
+  border-radius: 8px;
+}
+.barter input {
+  accent-color: var(--green);
+}
+.scenario {
+  background: linear-gradient(108deg, #0d2925, #10222b);
+  border: 1px solid #1f4940;
+  border-radius: 10px;
+  padding: 17px;
+  margin: 16px 0;
+}
+.barter input[type="range"] {
+  padding: 0;
+  background: none;
+  margin: 0;
+  min-height: 37px;
+  width: 100%;
+  cursor: pointer;
+}
+.barter-values {
+  margin: 4px 0 9px;
+  font-size: 12px;
+  color: #b3c4d1;
+}
+.barter-values strong {
+  display: block;
+  color: var(--green);
+  font-size: clamp(17px, 1.6vw, 22px);
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+.barter-values div + div strong {
+  color: var(--bright);
+}
+.barter summary {
+  cursor: pointer;
+  min-height: 39px;
+  list-style: none;
+}
+.barter summary::-webkit-details-marker {
+  display: none;
+}
+.barter details p {
+  margin: 6px 0;
+}
+.barter .note {
+  font-size: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+@media (max-width: 1310px) and (min-width: 1021px) {
+  .top {
+    gap: 24px;
+  }
+  nav {
+    gap: 15px;
+  }
+  .search {
+    width: 34px;
+    border: 0;
+    background: none;
+    padding: 0;
+  }
+  .search span,
+  kbd {
+    display: none;
+  }
+}
+@media (max-width: 1090px) {
+  .market-tools {
+    gap: 12px;
+  }
+  .usdt-ticker {
+    gap: 7px;
+  }
+  .usdt-ticker small {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 825px) {
+  .market-tools {
+    gap: 8px;
+    padding: 9px 0 12px;
+  }
+  .usdt-ticker {
+    order: 3;
+    width: 100%;
+    padding: 0 3px;
+    row-gap: 0;
+  }
+  .usdt-ticker button {
+    margin-left: auto;
+  }
+  .open-catalog {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+}
+@media (max-width: 700px) {
+  nav button {
+    font-size: clamp(10px, 3.05vw, 13px);
+  }
+  .barter-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .barter input:not([type="checkbox"]),
+  .barter select {
+    font-size: 16px;
+  }
+  .barter-values {
+    gap: 10px;
+  }
+  .market-tools .badge {
+    font-size: 10px;
+    padding: 5px 7px;
+  }
+  .usdt-ticker {
+    font-size: 12px;
+  }
+  .usdt-ticker strong {
+    font-size: 13px;
+  }
+  .usdt-ticker small {
+    font-size: 10.5px;
+  }
+  .crop-picker .results {
+    max-height: 54dvh;
+  }
+}
+@media (max-width: 390px) {
+  .market-tools .badge svg,
+  .open-catalog svg:last-child {
+    display: none;
+  }
+  .open-catalog {
+    padding: 8px 5px;
+    font-size: 11px;
+  }
+  .usdt-ticker {
+    font-size: 11px;
+    gap: 5px;
+    row-gap: 0;
+  }
+  .usdt-ticker strong {
+    font-size: 12px;
+  }
+  .usdt-mark {
+    width: 20px;
+    height: 20px;
+    font-size: 13px;
+  }
+  .usdt-ticker button {
+    width: 23px;
+  }
+  .barter-values {
+    grid-template-columns: 1fr;
+  }
+}
+.hedge {
+  padding: 9px 14px;
+  background: var(--bg);
+  border-radius: 9px;
+  margin-bottom: 8px;
+}
+.hedge label {
+  margin: 15px 0 4px;
+}
+.hedge .barter-values {
+  margin-top: 14px;
+}
+.hedge .barter-values strong {
+  font-size: 17px;
+}
+.hedge .barter-values strong.shortfall {
+  color: #ff9e94;
 }

@@ -1,7 +1,61 @@
-import { ids, type Product, type Point, change } from "@/lib/market"
+import { products, type Product, type Point, change } from "@/lib/market"
 import { locale } from "@/lib/locale"
+import {
+  Apple,
+  Beef,
+  Bird,
+  Carrot,
+  Coffee,
+  Egg,
+  Factory,
+  Leaf,
+  Milk,
+  Sprout,
+  Tractor,
+  Wheat,
+} from "lucide-react"
+
+// The original 4×4 photo grid has a fixed order independent of catalog sorting.
+export const photoIds: Product[] = [
+  "tomate",
+  "batata",
+  "cenoura",
+  "banana-prata",
+  "abacate",
+  "cebola",
+  "manga",
+  "morango",
+  "laranja-pera",
+  "uva-italia",
+  "alface",
+  "alho",
+  "abacaxi",
+  "melancia",
+  "pepino",
+  "beterraba",
+]
+const groupIcons = [Apple, Carrot, Leaf, Wheat, Sprout, Factory, Beef, Milk, Tractor] as const
+const specialIcons: Partial<Record<Product, typeof Apple>> = {
+  cafe: Coffee,
+  aves: Bird,
+  frango: Bird,
+  ovos: Egg,
+}
 export function Fruit({ id, size = 28 }: { id: Product; size?: number }) {
-  const i = ids.indexOf(id)
+  const i = photoIds.indexOf(id)
+  if (i === -1) {
+    const category = products[id][3]
+    const Icon = specialIcons[id] ?? groupIcons[category]
+    return (
+      <span
+        className={"crop-icon group-" + category}
+        style={{ width: size, height: size }}
+        aria-hidden
+      >
+        <Icon size={Math.round(size * 0.62)} />
+      </span>
+    )
+  }
   return (
     <span
       className="fruit"

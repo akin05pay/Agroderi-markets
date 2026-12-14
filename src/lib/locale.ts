@@ -1,3 +1,4 @@
+import { categories } from "./products"
 import { languages, type Lang } from "./market"
 export function locale(l: Lang) {
   const index = languages.indexOf(l)
@@ -18,8 +19,18 @@ export function locale(l: Lang) {
       .toLocaleDateString(code, { timeZone: "UTC", month: "short" })
       .replace(".", "")
   const unknown = t("Não informado", "Not provided", "Sin informar")
-  const unit = (u: string) =>
-    u === "dz" ? t("dz", "doz", "doc") : u === "un" ? t("un", "unit", "ud") : u
+  const unitLabels: Record<string, string> = {
+    un: t("un", "unit", "ud"),
+    dz: t("dz", "doz", "doc"),
+    l: "L",
+    sc50: t("saca 50 kg", "50 kg bag", "saco 50 kg"),
+    sc60: t("saca 60 kg", "60 kg bag", "saco 60 kg"),
+    cx20: t("caixa 20 kg", "20 kg box", "caja 20 kg"),
+    cx22: t("caixa 22 kg", "22 kg box", "caja 22 kg"),
+    arroba15: t("arroba 15 kg", "15 kg arroba", "arroba 15 kg"),
+    cab: t("cabeça", "head", "cabeza"),
+  }
+  const unit = (u: string) => unitLabels[u] ?? u
   const grade = (v: string | null) => (!v || v === "unknown" ? unknown : v)
   const method = (v: string) =>
     v === "organic"
@@ -29,6 +40,9 @@ export function locale(l: Lang) {
         : unknown
   return {
     code,
+    categories: categories.map((names) => names[index]),
+    catalog: t("Culturas e produtos", "Crops & products", "Cultivos y productos"),
+    noPrice: t("Sem cotação", "No quote", "Sin cotización"),
     grade,
     method,
     cultivation: t("Cultivo", "Growing method", "Cultivo"),

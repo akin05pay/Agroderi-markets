@@ -1,25 +1,7 @@
+import { products, type Product } from "./products"
 export const languages = ["pt", "en", "es"] as const
 export type Lang = (typeof languages)[number]
-export const products = {
-  tomate: ["Tomate", "Tomato", "Tomate", 1],
-  batata: ["Batata", "Potato", "Patata", 1],
-  cenoura: ["Cenoura", "Carrot", "Zanahoria", 1],
-  "banana-prata": ["Banana prata", "Prata banana", "Banana prata", 0],
-  abacate: ["Abacate", "Avocado", "Aguacate", 0],
-  cebola: ["Cebola", "Onion", "Cebolla", 1],
-  manga: ["Manga", "Mango", "Mango", 0],
-  morango: ["Morango", "Strawberry", "Fresa", 0],
-  "laranja-pera": ["Laranja pera", "Pera orange", "Naranja pera", 0],
-  "uva-italia": ["Uva Itália", "Italia grape", "Uva Italia", 0],
-  alface: ["Alface", "Lettuce", "Lechuga", 2],
-  alho: ["Alho", "Garlic", "Ajo", 1],
-  abacaxi: ["Abacaxi", "Pineapple", "Piña", 0],
-  melancia: ["Melancia", "Watermelon", "Sandía", 0],
-  pepino: ["Pepino", "Cucumber", "Pepino", 1],
-  beterraba: ["Beterraba", "Beetroot", "Remolacha", 1],
-} as const
-export type Product = keyof typeof products
-export const ids = Object.keys(products) as Product[]
+export { products, ids, type Product } from "./products"
 export type Point = [
   date: string,
   price: number,

@@ -20,13 +20,17 @@ export async function generateMetadata({ params }: Props) {
     title:
       nameOf(id, p.lang) +
       " · " +
-      t("Preços nas CEASAs", "CEASA prices", "Precios en CEASAs") +
+      t(
+        "Mercado agrícola e barter",
+        "Agricultural markets and barter",
+        "Mercados agrícolas y canje",
+      ) +
       " | AgroDeri Markets",
     description:
       t(
-        "Histórico, sazonalidade e comparação de preços no atacado",
-        "Wholesale price history, seasonality and comparisons",
-        "Historial, estacionalidad y comparación de precios mayoristas",
+        "Simule a troca de insumos por produção e consulte séries agrícolas disponíveis",
+        "Estimate harvest needed for inputs and explore available agricultural data",
+        "Simula el canje de insumos por producción y consulta las series agrícolas disponibles",
       ) +
       " · " +
       nameOf(id, p.lang) +

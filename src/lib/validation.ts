@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { ids } from "./market"
+import { ids, units } from "./products"
 const label = z
   .string()
   .trim()
@@ -11,7 +11,7 @@ export const quote = z
     product: z.enum(ids),
     market: label,
     region: label,
-    unit: z.enum(["un", "dz", "kg"]),
+    unit: z.enum(units),
     quality: label,
     cultivation: z.enum(["unknown", "organic", "conventional"]).default("unknown"),
     source: z.enum(["Conab", "CEASA"]),

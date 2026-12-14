@@ -7,9 +7,24 @@ from pathlib import Path
 
 import openpyxl
 
-PRODUCTS = ["TOMATE", "BATATA", "CENOURA", "BANANA PRATA", "ABACATE", "CEBOLA",
+ORIGINAL = ["TOMATE", "BATATA", "CENOURA", "BANANA PRATA", "ABACATE", "CEBOLA",
             "MANGA", "MORANGO", "LARANJA PERA", "UVA ITALIA", "ALFACE", "ALHO",
             "ABACAXI", "MELANCIA", "PEPINO", "BETERRABA"]
+# Preserve the source label, including spellings specific to DW, in this mapping.
+# These additional lines are CE only. No implicit crosswalk to a different market.
+ADDITIONAL = {
+    "ABOBORA": "abobora", "ABOBRINHA": "abobrinha", "BANANA NANICA": "banana-nanica",
+    "BATATA DOCE": "batata-doce", "BERINJELA": "berinjela", "BROCOLO": "brocolis",
+    "CARA": "cara", "CHUCHU": "chuchu", "COCO VERDE": "coco-verde", "COUVE": "couve",
+    "COUVE-FLOR": "couve-flor", "GOIABA": "goiaba", "INHAME": "inhame", "JILO": "jilo",
+    "LIMAO TAHITI": "limao-tahiti", "MACA": "maca", "MAMAO FORMOSA": "mamao-formosa",
+    "MAMAO HAWAY": "mamao-havai", "MANDIOCA": "mandioca", "MANDIOQUINHA": "mandioquinha",
+    "MARACUJA AZEDO": "maracuja-azedo", "MELAO AMARELO": "melao-amarelo",
+    "MILHO VERDE": "milho-verde", "OVOS": "ovos", "PERA IMPORTADA": "pera-importada",
+    "PIMENTAO VERDE": "pimentao-verde", "QUIABO": "quiabo", "REPOLHO": "repolho",
+    "TANGERINA": "tangerina", "UVA NIAGARA": "uva-niagara", "VAGEM": "vagem",
+}
+PRODUCTS = {name: name.lower().replace(" ", "-") for name in ORIGINAL} | ADDITIONAL
 SOURCES = [
     ("thalisreboucas/Previsao_ceasa_ce/af98257704aa98d3b06cba6d8832b8b6b025adf2/Dados_Ceasa_Preco.xlsx",
      "6b4c207339d820025a86e1440e4f54f5bf85f09acad972504aed6b5f51c685e6"),
@@ -32,12 +47,12 @@ def build(ce, rj):
     rows = list(read(rj, 1).active.values)
     series = []
     for (name, unit), days in daily.items():
-        product = name.lower().replace(" ", "-")
+        product = PRODUCTS[name]
         points = [[d, v[0]] for d, v in sorted(days.items()) if len(v) == 1 and v[0] and v[0] > 0]
         series.append(dict(product=product, market="CEASA-CE", region="CE", unit=unit,
                            source="Conab · DW", url="https://raw.githubusercontent.com/" + SOURCES[0][0],
                            frequency="day", points=points))
-        if unit != "kg" or name == "ALHO":
+        if name in ADDITIONAL or unit != "kg" or name == "ALHO":
             continue
         col = rows[0].index(name.replace("ITALIA", "ITÁLIA"))
         monthly = []

@@ -41,7 +41,7 @@ export default function QuoteChart({
   toggle: () => void
   search: () => void
   demo: boolean
-  preview: () => void
+  preview: (mode: "contracts" | "trader") => void
 }) {
   const l = locale(lang),
     { t, num, unit } = l

@@ -410,3 +410,42 @@
     padding-block: 6px;
   }
 }
+.launch {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-end;
+}
+.contracts {
+  font-size: 13px;
+  color: var(--bright);
+  border: 1px solid #354252;
+  border-radius: 9px;
+  min-height: 43px;
+  padding-inline: 12px;
+}
+.contracts span {
+  font-size: 11px;
+  color: var(--sub);
+}
+@media (max-width: 700px) {
+  .launch {
+    gap: 5px;
+  }
+  .contracts,
+  .trigger {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .contracts span,
+  .trigger svg {
+    display: none;
+  }
+}
+@media (max-width: 355px) {
+  .contracts,
+  .trigger {
+    font-size: 11px;
+    padding-inline: 5px;
+  }
+}

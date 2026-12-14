@@ -2,6 +2,7 @@
 import { useState, useEffect, useMemo } from "react"
 import { useSearchParams } from "next/navigation"
 import Link from "next/link"
+import dynamic from "next/dynamic"
 import {
   Globe,
   ChevronDown,
@@ -39,6 +40,8 @@ import { useUsdt, UsdtTicker } from "./Usdt"
 import Barter from "./Barter"
 import TradePreview, { TradeButton } from "./TradePreview"
 
+const PaperTrader = dynamic(() => import("./paper/PaperTrader"), { ssr: false })
+
 const defaults: Product[] = [
   "tomate",
   "cenoura",
@@ -68,9 +71,9 @@ export default function Terminal({ product, series, lang, demo, index }: Props) 
     const state = window.history.state?.tradePreview ? { tradePreview: true } : null
     window.history.replaceState(state, "", url)
   }
-  function openPreview() {
+  function openPreview(mode: "contracts" | "trader") {
     const url = new URL(window.location.href)
-    url.searchParams.set("preview", "contracts")
+    url.searchParams.set("preview", mode)
     window.history.pushState({ tradePreview: true }, "", url)
   }
   function closePreview() {
@@ -329,6 +332,7 @@ export default function Terminal({ product, series, lang, demo, index }: Props) 
           </button>
         </footer>
       </main>
+      {preview === "trader" && <PaperTrader product={product} lang={lang} close={closePreview} />}
       {(preview === "trade" || preview === "contracts") && (
         <TradePreview
           key={selected + preview}

@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import {
   ArrowRightLeft,
   ArrowRight,
-  ArrowUpRight,
+  ChartCandlestick,
   Calculator,
   LockKeyhole,
   Pencil,
@@ -18,14 +18,24 @@ import { UsdtTicker, type useUsdt } from "./Usdt"
 import styles from "./TradePreview.module.css"
 import ContractTicket from "./ContractTicket"
 
-export function TradeButton({ lang, open }: { lang: Lang; open: () => void }) {
+export function TradeButton({
+  lang,
+  open,
+}: {
+  lang: Lang
+  open: (mode: "contracts" | "trader") => void
+}) {
   const { t } = locale(lang)
   return (
-    <button className={styles.trigger} aria-haspopup="dialog" onClick={open}>
-      {t("Negociações", "Trading", "Negociaciones")}
-      <span>{t("Prévia", "Preview", "Vista previa")}</span>
-      <ArrowUpRight size={17} />
-    </button>
+    <div className={styles.launch}>
+      <button className={styles.contracts} aria-haspopup="dialog" onClick={() => open("contracts")}>
+        {t("Negociações", "Trading", "Negociaciones")}
+        <span>{t("Prévia", "Preview", "Vista previa")}</span>
+      </button>
+      <button className={styles.trigger} aria-haspopup="dialog" onClick={() => open("trader")}>
+        <ChartCandlestick size={17} /> Trader Demo
+      </button>
+    </div>
   )
 }
 

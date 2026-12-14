@@ -53,16 +53,6 @@ Para enfileirar, injete `ADMIN_TOKEN` no ambiente do processo e acrescente `--su
 - `GET /api/v1/akin` lê `agro.akin` e devolve `available` e `data`. Um publicador autorizado deve fornecer dia, valor oficial, versão da metodologia e URL HTTPS. A aplicação não calcula valores provisórios.
 - `/api/admin` exige Authorization Bearer em todas as operações. POST recebe um array conforme `src/lib/validation.ts`. GET devolve até 100 pendências. PATCH recebe um UUID em `id` e `status` igual a `approved` ou `rejected`. Decisão repetida ou concorrente retorna 409.
 
-## Operação
-
-No menu do terminal, abra **Validação de cotações**. Informe o token apenas em sessão confiável. Ele permanece em memória enquanto o painel está montado. Compare o preço, a data, a unidade, a região, o cultivo e a qualidade com o boletim vinculado. Aprove ou rejeite e recarregue o terminal para ver a publicação. A decisão fica registrada com horário. A chave de unicidade inclui produto, mercado, região, unidade, classe, cultivo, fonte e data. Correções de decisões e revisões de fontes exigem intervenção controlada no banco nesta versão.
-
-A migração 002 cria o papel de servidor `agroderi_runtime` com leitura das duas tabelas, inserção de pendências e atualização apenas de status e horário de revisão. O papel não pode modificar os preços, excluir cotações, reabrir decisões ou escrever no Índice Akin. Mantenha o esquema fora da Data API. Não conceda acesso a anon ou authenticated.
-
-Em uma sessão administrativa segura de psql, execute `\password agroderi_runtime` e defina a senha sem incluí-la no código ou no histórico de comandos. Na URI do pooler de transações fornecida pelo Supabase, substitua o usuário pelo nome `agroderi_runtime.<referência-do-projeto>` e use a senha do papel codificada para URL. Preserve o host e a porta indicados pelo Supabase. Salve como `DATABASE_URL` sensível na Vercel. As conexões externas validam o certificado TLS. Se necessário, use a CA obtida no painel do projeto em `SUPABASE_CA_CERT`.
-
-Os tokens de gerenciamento da Vercel e do Supabase são usados apenas para provisionamento. Não os envie para o aplicativo. No deploy, valide que `/api/v1/quotes?limit=1` retorna `demo: false`, que `/api/v1/akin` responde e que `/api/admin` sem autenticação retorna 401 quando o token administrativo estiver configurado. O token administrativo é compartilhado nesta versão. Antes de operação multiusuário, adote contas individuais com auditoria, limitação de requisições e rotação de segredos.
-
 ## Catálogo e referência USDT
 
 `GET /api/v1/products` retorna os identificadores, nomes e categorias em pt, en e es. A presença no catálogo não atesta cobertura. Consulte `/api/v1/quotes?product=soja` para verificar a série disponível. Em produção só há observações aprovadas.
@@ -81,3 +71,13 @@ O usuário informa custos e preço líquido. Nenhum valor histórico preenche o 
 - Para volume V, a porcentagem da colheita usa a quantidade arredondada dividida por V. Uma fração de volume com preço combinado é arredondada para baixo para obter a quantidade F.
 - Sem acordo, o saldo é V × P × (1 − d) − C. Com acordo, o saldo é F × P + (V − F) × P × (1 − d) − C. O preço da parcela combinada é o informado pelo usuário. O câmbio é o mesmo nos dois cenários. A suposição de entrega integral pode falhar em caso de quebra de safra.
 - O saldo considera apenas os insumos informados. O cenário não inclui prêmios de opções, custos de contrato, impostos adicionais ou inadimplência. Não há recomendação, travamento real, custódia, ordens ou emissão de derivativos.
+
+## Operação
+
+No menu do terminal, abra **Validação de cotações**. Informe o token apenas em sessão confiável. Ele permanece em memória enquanto o painel está montado. Compare o preço, a data, a unidade, a região, o cultivo e a qualidade com o boletim vinculado. Aprove ou rejeite e recarregue o terminal para ver a publicação. A decisão fica registrada com horário. A chave de unicidade inclui produto, mercado, região, unidade, classe, cultivo, fonte e data. Correções de decisões e revisões de fontes exigem intervenção controlada no banco nesta versão.
+
+A migração 002 cria o papel de servidor `agroderi_runtime` com leitura das duas tabelas, inserção de pendências e atualização apenas de status e horário de revisão. O papel não pode modificar os preços, excluir cotações, reabrir decisões ou escrever no Índice Akin. Mantenha o esquema fora da Data API. Não conceda acesso a anon ou authenticated.
+
+Em uma sessão administrativa segura de psql, execute `\password agroderi_runtime` e defina a senha sem incluí-la no código ou no histórico de comandos. Na URI do pooler de transações fornecida pelo Supabase, substitua o usuário pelo nome `agroderi_runtime.<referência-do-projeto>` e use a senha do papel codificada para URL. Preserve o host e a porta indicados pelo Supabase. Salve como `DATABASE_URL` sensível na Vercel. As conexões externas validam o certificado TLS. Se necessário, use a CA obtida no painel do projeto em `SUPABASE_CA_CERT`.
+
+Os tokens de gerenciamento da Vercel e do Supabase são usados apenas para provisionamento. Não os envie para o aplicativo. No deploy, valide que `/api/v1/quotes?limit=1` retorna `demo: false`, que `/api/v1/akin` responde e que `/api/admin` sem autenticação retorna 401 quando o token administrativo estiver configurado. O token administrativo é compartilhado nesta versão. Antes de operação multiusuário, adote contas individuais com auditoria, limitação de requisições e rotação de segredos.

@@ -53,6 +53,7 @@ test("PostgreSQL lifecycle: auth, import, deduplication, moderation and distribu
   await pg.exec(readFileSync("supabase/migrations/001_markets.sql", "utf8"))
   await pg.exec(readFileSync("supabase/migrations/002_runtime.sql", "utf8"))
   const server = new PGLiteSocketServer({ db: pg, port: 0, host: "127.0.0.1" })
+  await pg.exec(readFileSync("supabase/migrations/004_product_units.sql", "utf8"))
   await server.start()
   process.env.POSTGRES_URL =
     "postgres://agroderi_runtime@" + server.getServerConn() + "/postgres?pgbouncer=true"
@@ -124,6 +125,18 @@ test("PostgreSQL lifecycle: auth, import, deduplication, moderation and distribu
   assert.equal((await readSeries({ focus: "tomate" }))[0].points.length, 1)
   assert.equal((await (await query("?market=CEASA-CE&to=2020-01-01")).json()).count, 0)
   assert.equal(data[0].points.length, 1)
+  // Parser and DB contract only. These synthetic rows are rejected in the ephemeral instance.
+  for (const unit of ["sc50", "sc60", "cx20", "cx22", "t", "arroba15", "cab", "l"]) {
+    const proposal = { ...fixture, unit, product: "soja" }
+    assert.equal((await POST(request("POST", [proposal]))).status, 201)
+  }
+  assert.equal((await POST(request("POST", [{ ...fixture, unit: "sc" }]))).status, 400)
+  assert.equal((await (await query("?product=soja")).json()).count, 0)
+  const extra = await (await GET(request())).json()
+  assert.equal(extra.length, 8)
+  for (const { id } of extra) {
+    assert.equal((await PATCH(request("PATCH", { id, status: "rejected" }))).status, 200)
+  }
   assert.equal(data[0].points[0].price, fixture.price)
   assert.ok(Date.parse(data[0].points[0].importedAt))
   assert.equal((await (await akin()).json()).available, false)

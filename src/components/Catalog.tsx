@@ -12,10 +12,24 @@ import {
   type Lang,
 } from "@/lib/market"
 import { locale } from "@/lib/locale"
+import { categories } from "@/lib/products"
 import { Fruit, Spark, Delta } from "./Basics"
 
 type Props = { lang: Lang; series: Series[]; watch: Product[]; toggle: (id: Product) => void }
 const normalize = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "")
+function matches(id: Product, q: string) {
+  const term = normalize(q.trim()).replace(/-/g, " ")
+  const category = products[id][3]
+  const aliases =
+    category === 1 || category === 2
+      ? ["hortaliças", "hortalizas", "vegetables"]
+      : category === 6
+        ? ["carnes", "meat"]
+        : []
+  return [id, ...products[id].slice(0, 3), ...categories[category], ...aliases].some((v) =>
+    normalize(String(v)).replace(/-/g, " ").includes(term),
+  )
+}
 export function Watch({
   lang,
   series,
@@ -36,7 +50,7 @@ export function Watch({
   const l = locale(lang),
     { t } = l
   return (
-    <section className="panel watch">
+    <section className="panel watch" id="watchlist" tabIndex={-1}>
       <div className="watch-head">
         <h2>
           <ListFilter size={18} />
@@ -77,7 +91,7 @@ export function Watch({
                   <Delta points={s.points} labels={l} />
                 </>
               ) : (
-                <span>—</span>
+                <span className="no-quote">{l.noPrice}</span>
               )}
             </Link>
           )
@@ -101,16 +115,23 @@ export function Picker({
   toggle,
   close,
   edit,
-}: Omit<Props, "series"> & { close: (chosen?: boolean) => void; edit: boolean }) {
+  series,
+}: Props & { close: (chosen?: boolean) => void; edit: boolean }) {
   const l = locale(lang)
   const ref = useRef<HTMLDialogElement>(null)
   const [q, setQ] = useState("")
   useEffect(() => {
     ref.current?.showModal()
   }, [])
-  const results = ids.filter((id) => normalize(nameOf(id, lang)).includes(normalize(q)))
+  const [category, setCategory] = useState(-1)
+  const quoted = new Set(series.map((s) => s.product))
+  const results = ids.filter(
+    (id) => matches(id, q) && (category === -1 || products[id][3] === category),
+  )
+
   return (
     <dialog
+      className="crop-picker"
       ref={ref}
       onCancel={() => close()}
       onClick={(e) => {
@@ -119,7 +140,7 @@ export function Picker({
     >
       <div className="padded">
         <div className="flex justify-between mb-4">
-          <h2>{edit ? l.watch : l.search}</h2>
+          <h2>{edit ? l.watch : l.catalog}</h2>
           <button onClick={() => close()} aria-label={l.close}>
             <X size={18} />
           </button>
@@ -133,29 +154,71 @@ export function Picker({
             onChange={(e) => setQ(e.target.value)}
           />
         </label>
-        <div className="results">
-          {results.map((id) => (
-            <div className="flex items-center" key={id}>
-              <Link
-                prefetch={false}
-                className="flex items-center flex-1 gap-3"
-                href={"/" + lang + "/" + id}
-                onClick={() => close(true)}
-              >
-                <Fruit id={id} />
-                {nameOf(id, lang)}
-              </Link>
-              <button
-                className={watch.includes(id) ? "yellow" : ""}
-                aria-label={l.watch + " · " + nameOf(id, lang)}
-                aria-pressed={watch.includes(id)}
-                onClick={() => toggle(id)}
-              >
-                <Star size={18} fill={watch.includes(id) ? "currentColor" : "none"} />
-              </button>
-            </div>
-          ))}
-          {!results.length && <p>{l.empty}</p>}
+        <div className="picker-filter">
+          <select
+            aria-label={l.t("Categoria", "Category", "Categoría")}
+            value={category}
+            onChange={(e) => setCategory(Number(e.target.value))}
+          >
+            <option value="-1">
+              {l.t("Todas as categorias", "All categories", "Todas las categorías")}
+            </option>
+            {l.categories.map((name, i) => (
+              <option key={i} value={i}>
+                {name}
+              </option>
+            ))}
+          </select>
+          <small>
+            {results.length} / {ids.length}
+          </small>
+        </div>
+        <div className="results" key={category + q}>
+          {[3, 4, 0, 1, 2, 6, 7, 5, 8].map((i) => {
+            const members = results.filter((id) => products[id][3] === i)
+            if (!members.length) return null
+            return (
+              <section key={i}>
+                <h3>
+                  {l.categories[i]} <span>{members.length}</span>
+                </h3>
+                <div className="crop-grid">
+                  {members.map((id) => (
+                    <div key={id}>
+                      <Link
+                        prefetch={false}
+                        href={"/" + lang + "/" + id}
+                        onClick={() => close(true)}
+                      >
+                        <Fruit id={id} />
+                        <span>
+                          {nameOf(id, lang)}
+                          <small>
+                            {quoted.has(id)
+                              ? l.t("Ver série", "View series", "Ver serie")
+                              : l.noPrice}
+                          </small>
+                        </span>
+                      </Link>
+                      <button
+                        className={watch.includes(id) ? "yellow" : ""}
+                        aria-label={l.watch + " · " + nameOf(id, lang)}
+                        aria-pressed={watch.includes(id)}
+                        onClick={() => toggle(id)}
+                      >
+                        <Star size={16} fill={watch.includes(id) ? "currentColor" : "none"} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )
+          })}
+          {!results.length && (
+            <p>
+              {l.t("Nenhum produto encontrado", "No products found", "No se encontraron productos")}
+            </p>
+          )}
         </div>
       </div>
     </dialog>
@@ -174,8 +237,17 @@ export function Screener({ lang, series, watch, toggle, choose }: Props & { choo
       (!method || method === s.cultivation) &&
       (!market || s.market === market) &&
       (cat === -1 || products[s.product][3] === cat) &&
-      normalize(nameOf(s.product, lang)).includes(normalize(q)),
+      matches(s.product, q),
   )
+  const missing =
+    market || method
+      ? []
+      : ids.filter(
+          (id) =>
+            (cat === -1 || products[id][3] === cat) &&
+            matches(id, q) &&
+            !series.some((s) => s.product === id),
+        )
   const metric = (s: Series) =>
     Math.abs(sort) === 1 ? latest(s)[1] : (change(s.points)?.percent ?? 0)
   if (sort) rows.sort((a, b) => Math.sign(sort) * (metric(a) - metric(b)))
@@ -215,9 +287,7 @@ export function Screener({ lang, series, watch, toggle, choose }: Props & { choo
         >
           {[
             t("Todas as categorias", "All categories", "Todas las categorías"),
-            t("Frutas", "Fruit", "Frutas"),
-            t("Legumes", "Vegetables", "Verduras"),
-            t("Folhas", "Greens", "Hojas"),
+            ...l.categories,
           ].map((x, i) => (
             <option key={x} value={i - 1}>
               {x}
@@ -225,74 +295,92 @@ export function Screener({ lang, series, watch, toggle, choose }: Props & { choo
           ))}
         </select>
       </div>
-      <div className="scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>{l.product}</th>
-              <th>{l.market}</th>
-              <th>{l.quality}</th>
-              <th>{l.cultivation}</th>
-              <th>{t("Data", "Date", "Fecha")}</th>
-              {[l.price, l.change].map((v, i) => (
-                <th key={v}>
-                  <button onClick={() => setSort(sort === i + 1 ? -sort : i + 1)}>
-                    {v}
-                    <ArrowDownUp size={14} />
-                  </button>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((s, i) => (
-              <tr key={i}>
-                <td>
-                  <div className="flex gap-3">
-                    <button
-                      aria-label={l.watch + " · " + nameOf(s.product, lang)}
-                      onClick={() => toggle(s.product)}
-                    >
-                      <Star
-                        size={15}
-                        className={watch.includes(s.product) ? "yellow" : ""}
-                        fill={watch.includes(s.product) ? "currentColor" : "none"}
-                      />
+      {rows.length > 0 && (
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>{l.product}</th>
+                <th>{l.market}</th>
+                <th>{l.quality}</th>
+                <th>{l.cultivation}</th>
+                <th>{t("Data", "Date", "Fecha")}</th>
+                {[l.price, l.change].map((v, i) => (
+                  <th key={v}>
+                    <button onClick={() => setSort(sort === i + 1 ? -sort : i + 1)}>
+                      {v}
+                      <ArrowDownUp size={14} />
                     </button>
-                    <Link
-                      prefetch={false}
-                      onNavigate={choose}
-                      className="flex gap-2 items-center"
-                      href={
-                        "/" +
-                        lang +
-                        "/" +
-                        s.product +
-                        "?series=" +
-                        series.filter((x) => x.product === s.product).indexOf(s)
-                      }
-                    >
-                      <Fruit id={s.product} />
-                      {nameOf(s.product, lang)}
-                    </Link>
-                  </div>
-                </td>
-                <td>{s.market}</td>
-                <td>{l.grade(s.quality)}</td>
-                <td>{l.method(s.cultivation)}</td>
-                <td>{l.date(latest(s)[0])}</td>
-                <td>
-                  R$ {l.num(latest(s)[1])}/{l.unit(s.unit)}
-                </td>
-                <td>
-                  <Delta points={s.points} labels={l} />
-                </td>
+                  </th>
+                ))}
               </tr>
+            </thead>
+            <tbody>
+              {rows.map((s, i) => (
+                <tr key={i}>
+                  <td>
+                    <div className="flex gap-3">
+                      <button
+                        aria-label={l.watch + " · " + nameOf(s.product, lang)}
+                        onClick={() => toggle(s.product)}
+                      >
+                        <Star
+                          size={15}
+                          className={watch.includes(s.product) ? "yellow" : ""}
+                          fill={watch.includes(s.product) ? "currentColor" : "none"}
+                        />
+                      </button>
+                      <Link
+                        prefetch={false}
+                        onNavigate={choose}
+                        className="flex gap-2 items-center"
+                        href={
+                          "/" +
+                          lang +
+                          "/" +
+                          s.product +
+                          "?series=" +
+                          series.filter((x) => x.product === s.product).indexOf(s)
+                        }
+                      >
+                        <Fruit id={s.product} />
+                        {nameOf(s.product, lang)}
+                      </Link>
+                    </div>
+                  </td>
+                  <td>{s.market}</td>
+                  <td>{l.grade(s.quality)}</td>
+                  <td>{l.method(s.cultivation)}</td>
+                  <td>{l.date(latest(s)[0])}</td>
+                  <td>
+                    R$ {l.num(latest(s)[1])}/{l.unit(s.unit)}
+                  </td>
+                  <td>
+                    <Delta points={s.points} labels={l} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {missing.length > 0 && (
+        <section className="unquoted">
+          <h3>
+            {l.t("Produtos sem cotação", "Products without quotes", "Productos sin cotización")} ·{" "}
+            {missing.length}
+          </h3>
+          <div className="crop-grid">
+            {missing.map((id) => (
+              <Link key={id} href={"/" + lang + "/" + id} onNavigate={choose} prefetch={false}>
+                <Fruit id={id} />
+                {nameOf(id, lang)}
+              </Link>
             ))}
-          </tbody>
-        </table>
-      </div>
-      {!rows.length && <p>{l.empty}</p>}
+          </div>
+        </section>
+      )}
+      {!rows.length && !missing.length && <p>{l.empty}</p>}
     </section>
   )
 }

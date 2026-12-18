@@ -1,25 +1,7 @@
+import { products, type Product } from "./products"
 export const languages = ["pt", "en", "es"] as const
 export type Lang = (typeof languages)[number]
-export const products = {
-  tomate: ["Tomate", "Tomato", "Tomate", 1],
-  batata: ["Batata", "Potato", "Patata", 1],
-  cenoura: ["Cenoura", "Carrot", "Zanahoria", 1],
-  "banana-prata": ["Banana prata", "Prata banana", "Banana prata", 0],
-  abacate: ["Abacate", "Avocado", "Aguacate", 0],
-  cebola: ["Cebola", "Onion", "Cebolla", 1],
-  manga: ["Manga", "Mango", "Mango", 0],
-  morango: ["Morango", "Strawberry", "Fresa", 0],
-  "laranja-pera": ["Laranja pera", "Pera orange", "Naranja pera", 0],
-  "uva-italia": ["Uva Itália", "Italia grape", "Uva Italia", 0],
-  alface: ["Alface", "Lettuce", "Lechuga", 2],
-  alho: ["Alho", "Garlic", "Ajo", 1],
-  abacaxi: ["Abacaxi", "Pineapple", "Piña", 0],
-  melancia: ["Melancia", "Watermelon", "Sandía", 0],
-  pepino: ["Pepino", "Cucumber", "Pepino", 1],
-  beterraba: ["Beterraba", "Beetroot", "Remolacha", 1],
-} as const
-export type Product = keyof typeof products
-export const ids = Object.keys(products) as Product[]
+export { products, ids, type Product } from "./products"
 export type Point = [
   date: string,
   price: number,
@@ -112,4 +94,47 @@ export function comparison(series: Series[], base: Series) {
     .reverse()
     .filter((m) => grouped.some((x) => x.s.market !== base.market && x.months.has(m)))
   return { months, grouped }
+}
+
+// Each input series is ordered oldest first. Use UTC Monday boundaries across years.
+// Keep the actual first and last dates, even if the selected window cuts a week short.
+export type WeeklyCandle = {
+  first: string
+  last: string
+  count: number
+  open: number
+  high: number
+  low: number
+  close: number
+}
+
+export function weeklyCandles(points: Point[]) {
+  const weeks: WeeklyCandle[] = []
+  let previous = ""
+  for (const [day, value] of points) {
+    const last = weeks.at(-1)
+    if (day.length !== 10 || (last && day <= last.last)) return []
+    const date = new Date(day)
+    date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7))
+    const key = date.toISOString().slice(0, 10)
+    if (!last || key !== previous) {
+      weeks.push({
+        first: day,
+        last: day,
+        count: 1,
+        open: value,
+        high: value,
+        low: value,
+        close: value,
+      })
+      previous = key
+    } else {
+      last.last = day
+      last.count++
+      last.high = Math.max(last.high, value)
+      last.low = Math.min(last.low, value)
+      last.close = value
+    }
+  }
+  return weeks.filter((week) => week.count >= 2)
 }

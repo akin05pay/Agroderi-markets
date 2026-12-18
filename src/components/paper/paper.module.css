@@ -1,0 +1,599 @@
+.trader {
+  width: min(990px, 96vw);
+  max-width: none;
+  max-height: 94dvh;
+  overscroll-behavior: contain;
+  box-shadow: 0 24px 96px #000a;
+  background: #0d141d;
+  border: 1px solid #2b3848;
+  border-radius: 20px;
+}
+.trader::backdrop {
+  background: #040910cc;
+  backdrop-filter: blur(4px);
+}
+.body {
+  padding: 20px 24px;
+  overflow-wrap: anywhere;
+}
+.header,
+.body h3,
+.tabs,
+.flex,
+.clock,
+.last,
+.orders span,
+.symbol,
+.range,
+.path span,
+.exchange span,
+.instruments {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.header {
+  margin-bottom: 14px;
+}
+.header > span {
+  width: 30px;
+  height: 32px;
+}
+.header h2 {
+  font-size: 23px;
+  font-weight: 700;
+}
+.header em {
+  font-style: normal;
+  color: var(--green);
+}
+.header button {
+  border-radius: 50%;
+  background: #1c2836;
+  margin-left: auto;
+  width: 36px;
+  height: 36px;
+}
+.banner {
+  color: #f5c779;
+  font-size: 12px;
+  line-height: 1.5;
+  background: #292318;
+  border: 1px solid #4b3a19;
+  padding: 8px 12px;
+  border-radius: 9px;
+}
+.stats,
+.path,
+.channels,
+.wallet,
+.desk,
+.orders,
+.pair {
+  display: grid;
+  gap: 12px;
+}
+.stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-top: 16px;
+}
+.stats > div,
+.path > div,
+.caption,
+.holding,
+.range,
+.foot {
+  color: var(--sub);
+  font-size: 12px;
+}
+.stats strong,
+.path strong,
+.holding strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 610;
+  color: var(--bright);
+}
+.stats strong:global(.down) {
+  color: #ff8992;
+}
+.stats strong:global(.up) {
+  color: var(--green);
+}
+.tabs {
+  gap: 24px;
+  border-bottom: 1px solid var(--line);
+  margin: 10px 0 18px;
+}
+.tabs button {
+  min-height: 47px;
+  border-bottom: 2px solid transparent;
+  font-size: 13px;
+}
+.tabs button[aria-pressed="true"] {
+  border-color: var(--green);
+  color: var(--green);
+}
+.body h3 {
+  font-size: 17px;
+  font-weight: 640;
+  letter-spacing: -0.03em;
+}
+.body h3 svg {
+  color: var(--green);
+}
+.body p {
+  font-size: 13px;
+  line-height: 1.48;
+  margin: 8px 0;
+}
+.body button {
+  white-space: normal;
+  line-height: 1.25;
+}
+.wallet,
+.orders,
+.pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.path {
+  grid-column: 1/-1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.path > div {
+  border: 1px solid var(--line);
+  background: #17212e;
+  padding: 12px;
+  border-radius: 10px;
+}
+.path span {
+  font-weight: 600;
+}
+.path [data-current="true"] {
+  border-color: #256452;
+  background: #11332e;
+  color: var(--green);
+}
+.wallet .panel,
+.market,
+.ticket,
+.setup,
+.position {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #121c28;
+  padding: 18px;
+  min-width: 0;
+}
+.channels {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 14px 0;
+}
+.channels button,
+.instruments button,
+.clock button {
+  border: 1px solid #2a3849;
+  background: #111922;
+  border-radius: 8px;
+  font-size: 12px;
+  min-height: 40px;
+  padding: 4px 6px;
+}
+.channels button[aria-pressed="true"],
+.instruments button[aria-pressed="true"] {
+  color: #6cf2c2;
+  background: #11372e;
+  border-color: #21715b;
+}
+.body label {
+  display: block;
+  font-size: 12px;
+  font-weight: 530;
+  color: #c8d6e5;
+}
+.body input,
+.body select {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin-top: 6px;
+  min-width: 0;
+  font-size: 16px;
+}
+.body input[aria-invalid="true"] {
+  border-color: #ef677a;
+}
+.primary,
+.exchange,
+.orders button {
+  width: 100%;
+  border-radius: 10px;
+  display: flex;
+  margin-top: 14px;
+  min-height: 46px;
+  font-weight: 620;
+}
+.primary {
+  color: #06251c;
+  background: #32ddab;
+}
+.primary:enabled:hover {
+  background: #85efce;
+  color: #05271d;
+}
+.exchange {
+  background: #182739;
+  border: 1px solid #2e455d;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 12px;
+  color: var(--bright);
+}
+.exchange span {
+  font-size: 12px;
+  color: #aec1d5;
+  flex-wrap: wrap;
+}
+.exchange:enabled {
+  border-color: #2fb58e;
+  color: var(--green);
+}
+.reset {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 12px;
+}
+.reset button {
+  padding: 6px;
+}
+.setup {
+  max-width: 480px;
+  margin: auto;
+}
+.setup h3 {
+  margin-top: 18px;
+}
+.setup label {
+  margin-top: 18px;
+}
+.desk {
+  grid-template-columns: minmax(0, 1.38fr) minmax(330px, 1fr);
+  align-items: start;
+}
+.flex,
+.range {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.symbol {
+  min-width: 0;
+  flex: 1;
+}
+.symbol select {
+  font-weight: 610;
+  margin: 0;
+  padding-inline: 5px;
+  background: transparent;
+  border: 0;
+  color: #edfaff;
+  font-size: 18px;
+}
+.symbol option {
+  background: #14202a;
+}
+.clock {
+  gap: 4px;
+}
+.clock button {
+  min-height: 36px;
+}
+.last {
+  margin: 16px 0 2px;
+  font-size: 14px;
+  color: var(--sub);
+  flex-wrap: wrap;
+}
+.last strong {
+  font-size: 29px;
+  color: var(--bright);
+  letter-spacing: -1px;
+}
+.last b {
+  font-size: 13px;
+}
+.chart {
+  display: block;
+  width: 100%;
+  height: 220px;
+  margin: 12px 0;
+  background: #0e1620;
+}
+.range {
+  font-size: 11px;
+}
+.market p,
+.ticket p {
+  font-size: 12px;
+  margin: 14px 0 0;
+}
+.instruments {
+  gap: 4px;
+  margin-bottom: 16px;
+}
+.instruments button {
+  flex: 1 1 auto;
+  padding-inline: 4px;
+  font-size: 12px;
+}
+.holding {
+  align-self: center;
+}
+.pair {
+  align-items: end;
+}
+.holding strong {
+  font-size: 13px;
+}
+.orders {
+  gap: 8px;
+}
+.orders button {
+  flex-direction: column;
+  padding: 12px 4px;
+  background: #2ad5a0;
+  color: #07241a;
+  gap: 5px;
+}
+.orders button + button {
+  background: #ff788a;
+  color: #320914;
+}
+.orders small {
+  font-weight: 520;
+}
+.notice {
+  width: 100%;
+  margin: 12px 0 0;
+  color: var(--green);
+  min-height: 35px;
+  border-radius: 8px;
+  background: #14332d;
+}
+.book {
+  display: grid;
+  gap: 10px;
+}
+.book h3 {
+  margin-top: 8px;
+}
+.book button {
+  min-height: 38px;
+  color: var(--green);
+}
+.book .position {
+  padding: 12px 16px;
+}
+.position .flex:last-child button {
+  border-radius: 8px;
+  padding: 7px 12px;
+  background: #203142;
+}
+.position small {
+  color: #9cb2cb;
+}
+.foot {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 13px;
+}
+@media (max-width: 800px) {
+  .wallet,
+  .desk {
+    grid-template-columns: 1fr;
+  }
+  .desk {
+    gap: 10px;
+  }
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tabs {
+    justify-content: space-between;
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+  .chart {
+    height: clamp(110px, 19svh, 175px);
+    margin-block: 6px;
+  }
+  .tabs button {
+    font-size: 12px;
+  }
+  .market p {
+    font-size: 11px;
+    margin: 8px 0 0;
+  }
+}
+@media (max-width: 600px) {
+  .trader {
+    margin: 0;
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  .body {
+    padding: 0 12px calc(18px + env(safe-area-inset-bottom));
+  }
+  .header {
+    position: sticky;
+    top: 0;
+    background: #0d141d;
+    z-index: 2;
+    padding: 8px 0;
+    margin: 0;
+  }
+  .header h2 {
+    font-size: 20px;
+  }
+  .banner {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+  .stats {
+    gap: 6px 12px;
+    padding-top: 10px;
+  }
+  .stats > div,
+  .path > div {
+    font-size: 11px;
+  }
+  .stats strong,
+  .path strong {
+    font-size: 13px;
+    margin-top: 1px;
+  }
+  .tabs {
+    margin: 6px 0 10px;
+  }
+  .tabs button {
+    flex-direction: column;
+    gap: 3px;
+    font-size: 11px;
+    min-height: 48px;
+  }
+  .path {
+    gap: 5px;
+  }
+  .path > div {
+    padding: 8px;
+  }
+  .wallet .panel,
+  .market,
+  .ticket,
+  .setup {
+    padding: 12px;
+  }
+  .channels button {
+    font-size: 11px;
+  }
+  .symbol select {
+    font-size: 16px;
+    height: 34px;
+  }
+  .last {
+    margin-top: 6px;
+  }
+  .last strong {
+    font-size: 24px;
+  }
+  .instruments button {
+    font-size: 11px;
+    padding-inline: 2px;
+    min-height: 36px;
+  }
+  .instruments {
+    margin-bottom: 12px;
+  }
+  .ticket p {
+    margin-top: 9px;
+  }
+  .orders button {
+    margin-top: 0;
+  }
+  .body .foot {
+    font-size: 11px;
+  }
+}
+@media (max-width: 800px) {
+  .trader {
+    scroll-padding: 60px 0 16px;
+  }
+  .pair[data-kind="future"] {
+    grid-template-columns: 0.9fr 1fr 1fr;
+    gap: 6px;
+  }
+  .pair[data-kind="future"] select {
+    padding-inline: 4px;
+    font-size: 14px;
+  }
+  .pair[data-kind="future"] label {
+    font-size: 11px;
+  }
+  .chart {
+    height: clamp(98px, 17svh, 159px);
+  }
+  .trader .ticket input,
+  .trader .ticket select {
+    height: 40px;
+    padding-block: 6px;
+  }
+  .market p {
+    font-size: 10px;
+    line-height: 1.35;
+  }
+}
+.orders {
+  position: sticky;
+  bottom: 0;
+  background: #101b27;
+  padding: 8px 0;
+  z-index: 1;
+}
+.orders small {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 800px) {
+  .trader:has(.orders) {
+    scroll-padding-bottom: 190px;
+  }
+  .body:has(.orders) {
+    padding-bottom: calc(190px + env(safe-area-inset-bottom));
+  }
+  .orders {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    box-shadow: 0 -6px 20px #0005;
+  }
+  .trader:has(.orders) {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+  }
+}
+@media (max-width: 359px) {
+  .instruments {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.execution {
+  grid-column: 1/-1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 3px 8px;
+  color: #c2d1e2;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.execution strong {
+  color: #f5f9ff;
+}
+.execution div {
+  width: 100%;
+}
+.execution span {
+  color: var(--green);
+}
+.orders button small {
+  font-size: 11px;
+}

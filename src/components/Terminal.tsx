@@ -1,11 +1,16 @@
 "use client"
+import Regional from "./Regional"
 import { useState, useEffect, useMemo } from "react"
 import { useSearchParams } from "next/navigation"
 import Link from "next/link"
+import dynamic from "next/dynamic"
 import {
   Globe,
   ChevronDown,
   Search,
+  Calculator,
+  LayoutGrid,
+  Star,
   ChartCandlestick,
   ChartSpline,
   TableProperties,
@@ -31,6 +36,12 @@ import { Compare, Details } from "./Analysis"
 import QuoteChart from "./QuoteChart"
 import Admin from "./Admin"
 import Chart from "./Chart"
+import { Fruit } from "./Basics"
+import { useUsdt, UsdtTicker } from "./Usdt"
+import Barter from "./Barter"
+import TradePreview, { TradeButton } from "./TradePreview"
+
+const PaperTrader = dynamic(() => import("./paper/PaperTrader"), { ssr: false })
 
 const defaults: Product[] = [
   "tomate",
@@ -50,9 +61,32 @@ export default function Terminal({ product, series, lang, demo, index }: Props) 
   const [view, setView] = useState(0),
     [modal, setModal] = useState(""),
     [menu, setMenu] = useState("")
+  const usdt = useUsdt()
   const [watch, setWatch] = useState(defaults)
   const params = useSearchParams()
   const selected = Number(params.get("series"))
+  const preview = params.get("preview")
+  function switchPreview() {
+    const url = new URL(window.location.href)
+    url.searchParams.set("preview", preview === "trade" ? "contracts" : "trade")
+    const state = window.history.state?.tradePreview ? { tradePreview: true } : null
+    window.history.replaceState(state, "", url)
+  }
+  function openPreview(mode: "contracts" | "trader") {
+    const url = new URL(window.location.href)
+    url.searchParams.set("preview", mode)
+    window.history.pushState({ tradePreview: true }, "", url)
+  }
+  function closePreview() {
+    if (window.history.state?.tradePreview) {
+      window.history.back()
+      return
+    }
+    // A shared preview URL may be the first page in this tab.
+    const url = new URL(window.location.href)
+    url.searchParams.delete("preview")
+    window.history.replaceState(null, "", url)
+  }
   function select(n: number) {
     window.history.pushState(null, "", "?series=" + n)
   }
@@ -65,6 +99,7 @@ export default function Terminal({ product, series, lang, demo, index }: Props) 
     ["Screener", TableProperties],
     [l.compare, ArrowRightLeft],
     [l.akin, ChartSpline],
+    ["Barter", Calculator],
   ] as const
   useEffect(() => {
     try {
@@ -74,7 +109,7 @@ export default function Terminal({ product, series, lang, demo, index }: Props) 
     function shortcut(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault()
-        setModal("search")
+        if (!document.querySelector("dialog[open]")) setModal("search")
       }
       if (e.key === "Escape") setMenu("")
     }
@@ -109,9 +144,21 @@ export default function Terminal({ product, series, lang, demo, index }: Props) 
           </button>
           <nav>
             {nav.map(([label, Icon], i) => (
-              <button key={i} className={i === view ? "active" : ""} onClick={() => go(i)}>
+              <button
+                key={i}
+                className={i === view ? "active" : ""}
+                aria-current={i === view ? "page" : undefined}
+                onClick={() => go(i)}
+              >
                 <Icon size={17} />
-                {label}
+                {i === 0 ? (
+                  <>
+                    <span className="wide-label">{label}</span>
+                    <span className="phone-label">{t("Gráfico", "Chart", "Gráfico")}</span>
+                  </>
+                ) : (
+                  label
+                )}
               </button>
             ))}
           </nav>
@@ -146,7 +193,7 @@ export default function Terminal({ product, series, lang, demo, index }: Props) 
               </button>
               {menu === "user" && (
                 <div className="popover right-0">
-                  <button onClick={() => go(4)}>
+                  <button onClick={() => go(5)}>
                     <ShieldCheck size={16} />
                     {l.admin}
                   </button>
@@ -161,19 +208,22 @@ export default function Terminal({ product, series, lang, demo, index }: Props) 
         </div>
       </header>
       <main>
-        <div className="status">
-          <span>
-            <span className="dot" />
-            {t("Mercado brasileiro", "Brazilian market", "Mercado brasileño")}
-          </span>
-          <span className="divider">/</span>
-          <button onClick={open}>
-            {nameOf(product, lang)}
-            <ChevronDown size={13} />
+        <div className="market-tools">
+          <button className="open-catalog" onClick={open}>
+            <LayoutGrid size={17} />
+            {l.catalog}
+            <ChevronDown size={14} />
           </button>
-          <span className={"badge ml-auto " + (demo ? "demo" : "")}>
+          <UsdtTicker lang={lang} {...usdt} />
+          <span className={"badge " + (demo ? "demo" : "")}>
             <Info size={14} />
-            {demo ? l.demo : t("Cotações validadas", "Reviewed quotes", "Cotizaciones validadas")}
+            {demo
+              ? l.demo
+              : t(
+                  "Cotações agrícolas validadas",
+                  "Reviewed farm quotes",
+                  "Cotizaciones agrícolas validadas",
+                )}
           </span>
         </div>
         <div className="workspace">
@@ -189,17 +239,37 @@ export default function Terminal({ product, series, lang, demo, index }: Props) 
                   favorite={watch.includes(product)}
                   toggle={() => toggle(product)}
                   search={open}
+                  preview={openPreview}
                   demo={demo}
                 />
               ) : (
                 <section className="panel padded">
-                  <h1>{nameOf(product, lang)}</h1>
-                  <p>{l.empty}</p>
-                  <button className="primary mt-4" onClick={() => go(1)}>
-                    Screener
-                  </button>
+                  <div className="flex items-center gap-3">
+                    <Fruit id={product} size={40} />
+                    <h1>{nameOf(product, lang)}</h1>
+                    <button
+                      className={watch.includes(product) ? "yellow" : ""}
+                      aria-label={l.watch}
+                      aria-pressed={watch.includes(product)}
+                      onClick={() => toggle(product)}
+                    >
+                      <Star size={19} fill={watch.includes(product) ? "currentColor" : "none"} />
+                    </button>
+                  </div>
+                  <p className="mt-2">
+                    {l.empty}.{" "}
+                    {t(
+                      "Você pode simular com seus próprios valores.",
+                      "You can use your own values to simulate.",
+                      "Puedes simular con tus propios valores.",
+                    )}
+                  </p>
+                  <div className="mt-4">
+                    <TradeButton lang={lang} open={openPreview} />
+                  </div>
                 </section>
               ))}
+            {(view === 0 || view === 2) && <Regional key={product} product={product} lang={lang} />}
             {view === 1 && (
               <Screener
                 choose={() => go(0)}
@@ -235,7 +305,10 @@ export default function Terminal({ product, series, lang, demo, index }: Props) 
                 </a>
               </section>
             )}
-            {view === 4 && <Admin lang={lang} />}
+            {(view === 4 || (!s && view === 0)) && (
+              <Barter lang={lang} product={product} rate={usdt.rate} />
+            )}
+            {view === 5 && <Admin lang={lang} />}
           </div>
           <aside className="stack">
             <Watch
@@ -247,7 +320,7 @@ export default function Terminal({ product, series, lang, demo, index }: Props) 
               manage={() => setModal("edit")}
               screen={() => go(1)}
             />
-            {s && <Details s={s} lang={lang} />}
+            {s && view !== 4 && <Details s={s} lang={lang} />}
           </aside>
         </div>
         <footer>
@@ -255,14 +328,32 @@ export default function Terminal({ product, series, lang, demo, index }: Props) 
           <a href="https://www.tradingview.com/">
             TradingView Lightweight Charts™ Copyright (с) 2025 TradingView, Inc.
           </a>
-          <button onClick={() => go(4)}>
+          <button onClick={() => go(5)}>
             <ShieldCheck size={14} />
             {l.admin}
           </button>
         </footer>
       </main>
+      {preview === "trader" && <PaperTrader product={product} lang={lang} close={closePreview} />}
+      {(preview === "trade" || preview === "contracts") && (
+        <TradePreview
+          key={selected + preview}
+          contracts={preview === "contracts"}
+          switchPreview={switchPreview}
+          lang={lang}
+          product={product}
+          series={s}
+          usdt={usdt}
+          close={closePreview}
+          barter={() => {
+            closePreview()
+            go(4)
+          }}
+        />
+      )}
       {modal && (
         <Picker
+          series={series}
           lang={lang}
           watch={watch}
           toggle={toggle}

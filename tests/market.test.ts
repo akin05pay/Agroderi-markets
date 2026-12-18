@@ -17,7 +17,16 @@ import { quote } from "../src/lib/validation"
 
 const archive = demoSeries()
 test("every archive series has provenance, ordered unique dates and positive finite values", () => {
-  assert.deepEqual(new Set(archive.map((s) => s.product)), new Set(ids))
+  const covered = new Set(archive.map((s) => s.product))
+  assert.equal(covered.size, 47)
+  assert.equal(
+    archive.reduce((n, s) => n + s.points.length, 0),
+    31483,
+  )
+  assert.ok(archive.every((s) => ids.includes(s.product)))
+  assert.equal(covered.has("soja"), false)
+  for (const id of ["ovos", "mandioca", "milho-verde", "banana-nanica"] as const)
+    assert.ok(covered.has(id))
   for (const s of archive) {
     assert.ok(s.source && s.region && s.unit && s.url.startsWith("https://"))
     assert.equal(s.quality, null)

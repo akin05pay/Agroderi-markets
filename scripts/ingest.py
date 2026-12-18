@@ -92,7 +92,7 @@ if __name__ == "__main__":
     parser.add_argument("--source", choices=["Conab", "CEASA"], required=True)
     for field in ("region", "product", "market", "url"):
         parser.add_argument("--" + field, required=True)
-    parser.add_argument("--unit", choices=["kg", "un", "dz"], default="kg")
+    parser.add_argument("--unit", choices=["kg", "un", "dz", "l", "t", "sc50", "sc60", "cx20", "cx22", "arroba15", "cab"], default="kg")
     parser.add_argument("--since", type=date.fromisoformat, required=True)
     parser.add_argument("--encoding")
     parser.add_argument("--submit", help="Explicit URL ending in /api/admin. Default is dry run.")

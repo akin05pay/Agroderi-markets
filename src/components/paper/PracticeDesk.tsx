@@ -2,11 +2,11 @@ import { type Dispatch, useState } from "react"
 import { Pause, Play, StepForward, TrendingDown, TrendingUp } from "lucide-react"
 import { ids, nameOf, type Product } from "@/lib/market"
 import { readAmount } from "@/lib/barter"
-import { instruments, type Instrument } from "@/lib/contracts"
+
 import {
   lastTick,
   mark,
-  maxPrice,
+  practiceKinds,
   prepare,
   type Action,
   type Market,
@@ -97,10 +97,10 @@ export default function PracticeDesk({
   showPositions,
 }: DeskProps) {
   const { lang, t } = l
-  const [start, setStart] = useState("")
-  const [kind, setKind] = useState<Instrument>("spot")
+  const [leverage, setLeverage] = useState<1 | 2 | 5>(1)
+  const [kind, setKind] = useState<Ticket["kind"]>("future")
   const [quantity, setQuantity] = useState("1")
-  const [lot, setLot] = useState("1")
+  const [lot, setLot] = useState("10")
   const [strike, setStrike] = useState("")
   const [premium, setPremium] = useState("")
   const [put, setPut] = useState(true)
@@ -109,25 +109,29 @@ export default function PracticeDesk({
   const market = a.markets[product]
   const lastPosition = a.positions.find((p) => p.id === opened)
   const current = market ? lastTick(market) : 0
-  const opening = cents(start)
+
   const volume = readAmount(quantity, 0) ?? 0
   const size = kind === "future" ? (readAmount(lot, 0) ?? 0) : 1
   const option = kind === "option"
   const spot = kind === "spot"
+  const exercise = strike === "" ? current : cents(strike)
+  const cost =
+    Math.max(0, put ? exercise - current : current - exercise) +
+    Math.max(1, Math.round(current * 0.01 * Math.sqrt(duration / 60)))
   const ticket: Ticket = {
+    leverage,
     kind,
     product,
     quantity: volume,
     lot: size,
     put,
-    strike: option ? cents(strike) : current,
-    premium: option ? cents(premium) : 1,
+    strike: option ? exercise : current,
+    premium: option ? (premium === "" ? cost : cents(premium)) : 1,
     duration,
     buy: true,
   }
   const buy = prepare(a, ticket),
     sell = prepare(a, { ...ticket, buy: false })
-  const held = a.positions.filter((p) => p.product === product && p.kind === "spot")
   const place = (long: boolean) => {
     dispatch({ type: "open", ticket: { ...ticket, buy: long } })
     setOpened(a.next)
@@ -149,42 +153,7 @@ export default function PracticeDesk({
       </select>
     </div>
   )
-  if (!market)
-    return (
-      <div className={css.setup}>
-        {productPicker}
-        <h3>{t("Inicie um cenário", "Start a scenario", "Inicia un escenario")}</h3>
-        <p>
-          {t(
-            "Escolha um preço fictício. A cada 2 segundos, o simulador soma ou subtrai de 1 a 5 centavos. Nenhuma cotação real entra no gráfico de treino.",
-            "Choose a fictional price. Every 2 seconds the simulator adds or subtracts 1 to 5 BRL cents. This chart has no real quotes.",
-            "Elige un precio ficticio. Cada 2 segundos se suman o restan de 1 a 5 centavos de real. El gráfico no usa cotizaciones reales.",
-          )}
-        </p>
-        <label>
-          {t(
-            "Preço inicial hipotético",
-            "Hypothetical starting price",
-            "Precio inicial hipotético",
-          )}{" "}
-          · R$ / {unit}
-          <input
-            autoComplete="off"
-            value={start}
-            inputMode="decimal"
-            onChange={(e) => setStart(e.target.value)}
-            aria-invalid={!!start && (!opening || opening > maxPrice)}
-          />
-        </label>
-        <button
-          disabled={!opening || opening > maxPrice}
-          className={css.primary}
-          onClick={() => dispatch({ type: "start", product, price: opening })}
-        >
-          {t("Iniciar mercado virtual", "Start virtual market", "Iniciar mercado virtual")}
-        </button>
-      </div>
-    )
+  if (!market) return null
   return (
     <div className={css.desk}>
       <div className={css.market}>
@@ -233,12 +202,14 @@ export default function PracticeDesk({
       </div>
       <div className={css.ticket}>
         <div className={css.instruments}>
-          {instruments.map((k) => (
+          {practiceKinds.map((k) => (
             <button
               key={k}
               aria-pressed={kind === k}
               onClick={() => {
                 setKind(k)
+                setStrike("")
+                setPremium("")
                 setOpened(null)
                 setQuantity("1")
               }}
@@ -259,14 +230,7 @@ export default function PracticeDesk({
               onChange={(e) => setQuantity(e.target.value)}
             />
           </label>
-          {spot ? (
-            <div className={css.holding}>
-              {t("Em carteira", "Held", "En cartera")}
-              <strong>
-                {held.reduce((s, p) => s + p.quantity, 0)} × {unit}
-              </strong>
-            </div>
-          ) : (
+          {!spot && kind !== "perp" && (
             <label>
               {t("Vencimento", "Expiry", "Vencimiento")}
               <select
@@ -303,7 +267,7 @@ export default function PracticeDesk({
                 Strike · R$
                 <input
                   inputMode="decimal"
-                  value={strike}
+                  value={strike || (exercise / 100).toFixed(2)}
                   onChange={(e) => setStrike(e.target.value)}
                 />
               </label>
@@ -311,13 +275,49 @@ export default function PracticeDesk({
                 {t("Prêmio por unidade", "Unit premium", "Prima por unidad")} · R$
                 <input
                   inputMode="decimal"
-                  value={premium}
+                  value={premium || (cost / 100).toFixed(2)}
                   onChange={(e) => setPremium(e.target.value)}
                 />
               </label>
             </>
           )}
         </div>
+        <div className={css.flex}>
+          <label>
+            {t("Alavancagem", "Leverage", "Apalancamiento")}
+            <select
+              value={leverage}
+              onChange={(e) => setLeverage(Number(e.target.value) as 1 | 2 | 5)}
+            >
+              {[1, 2, 5].map((n) => (
+                <option key={n} value={n}>
+                  {n}×
+                </option>
+              ))}
+            </select>
+          </label>
+          {buy && (
+            <strong>
+              {l.brl(option ? ticket.premium : buy.entry)} ·{" "}
+              {l.tether(option ? ticket.premium : buy.entry)}
+            </strong>
+          )}
+        </div>
+        {option && (
+          <button
+            onClick={() => {
+              setStrike("")
+              setPremium("")
+            }}
+          >
+            {t("Recalcular", "Recalculate", "Recalcular")} ·{" "}
+            {t(
+              "Compra paga prêmio integral",
+              "Buy pays full premium",
+              "Compra paga prima completa",
+            )}
+          </button>
+        )}
         <div className={css.orders}>
           <button disabled={!buy} onClick={() => place(true)}>
             <span>
@@ -326,17 +326,12 @@ export default function PracticeDesk({
             </span>
             <small>{buy ? l.tether(buy.reserve) : "—"}</small>
           </button>
-          <button
-            disabled={spot ? !held.length : !sell}
-            onClick={() => (spot ? showPositions() : place(false))}
-          >
+          <button disabled={!sell} onClick={() => place(false)}>
             <span>
               <TrendingDown size={17} />
               {t("Vender", "Sell", "Vender")}
             </span>
-            <small>
-              {spot ? t("Meus lotes", "My lots", "Mis lotes") : sell ? l.tether(sell.reserve) : "—"}
-            </small>
+            <small>{sell ? l.tether(sell.reserve) : "—"}</small>
           </button>
         </div>
         {!buy && !sell && (
@@ -362,10 +357,15 @@ export default function PracticeDesk({
         <p>
           {
             {
+              perp: t(
+                "Funding de 0,1% a cada 30 ticks, pago pela compra à venda.",
+                "Longs pay shorts 0.1% every 30 ticks.",
+                "Compradores pagan 0,1% a vendedores cada 30 ticks.",
+              ),
               spot: t(
-                "Compre à vista. Para vender, selecione um lote em posições.",
-                "Buy spot. Sell a held lot in positions.",
-                "Compra al contado. Vende un lote en posiciones.",
+                "Venda abre posição vendida simulada.",
+                "Sell opens a simulated short.",
+                "Vender abre una posición corta simulada.",
               ),
               forward: t(
                 "O preço de entrada fica fixo até o acerto por diferença.",

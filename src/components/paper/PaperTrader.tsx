@@ -3,6 +3,8 @@ import { useEffect, useEffectEvent, useLayoutEffect, useReducer, useRef, useStat
 import { X, ArrowUpRight, ChartCandlestick, Wallet, History, Layers } from "lucide-react"
 import { nameOf, type Lang, type Product } from "@/lib/market"
 import {
+  demo,
+  quote,
   mark,
   lastTick,
   movements,
@@ -13,7 +15,7 @@ import {
 } from "@/lib/paper"
 import { locale } from "@/lib/locale"
 import { labels } from "./format"
-import PracticeFunds from "./PracticeFunds"
+
 import PracticeDesk from "./PracticeDesk"
 import css from "./paper.module.css"
 
@@ -33,9 +35,9 @@ export default function PaperTrader({
   product: Product
   close: () => void
 }) {
-  const [a, dispatch] = useReducer(paperReducer, null, load)
+  const [a, dispatch] = useReducer(paperReducer, product, (id) => demo(id, load()))
   const [active, setActive] = useState(product)
-  const [tab, setTab] = useState(a?.usdt || a?.positions.length ? 0 : 1)
+  const [tab, setTab] = useState(0)
   const [running, setRunning] = useState(true)
   const [storageFailed, setStorageFailed] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -81,7 +83,10 @@ export default function PaperTrader({
     l.instrument[p.kind] +
     (p.kind === "option" ? (p.put ? " Put" : " Call") : "") +
     " · " +
-    l.side(p.buy)
+    l.side(p.buy) +
+    " · " +
+    (p.leverage ?? 1) +
+    "×"
   const go = (i: number) => {
     setTab(i)
     dialog.current?.scrollTo(0, 0)
@@ -145,13 +150,38 @@ export default function PaperTrader({
             </button>
           ))}
         </div>
-        {tab === 1 && <PracticeFunds a={a} dispatch={dispatch} l={l} trade={() => go(0)} />}
+        {tab === 1 && (
+          <div className={css.book}>
+            <p>
+              {t(
+                "Créditos virtuais automáticos",
+                "Automatic virtual credits",
+                "Créditos virtuales automáticos",
+              )}{" "}
+              · {l.tether(a?.credits ?? 0)}
+            </p>
+            <button
+              onClick={() => {
+                if (confirm(t("Apagar treino?", "Reset practice?", "¿Borrar práctica?"))) {
+                  dispatch({ type: "restart", account: demo(active) })
+                  setRunning(true)
+                  go(0)
+                }
+              }}
+            >
+              {t("Reiniciar treino", "Reset practice", "Reiniciar práctica")}
+            </button>
+          </div>
+        )}
         {tab === 0 && a && (
           <PracticeDesk
             key={active}
             a={a}
             product={active}
-            pick={setActive}
+            pick={(id) => {
+              dispatch({ type: "market", product: id, market: demo(id).markets[id]! })
+              setActive(id)
+            }}
             dispatch={dispatch}
             l={l}
             running={running}
@@ -194,7 +224,7 @@ export default function PaperTrader({
                     {l.unit(p.product)}
                   </p>
                   <p>
-                    {t("Entrada", "Entry", "Entrada")} {l.brl(p.entry)} → {l.brl(price)} ·{" "}
+                    {t("Entrada", "Entry", "Entrada")} {l.brl(p.entry)} → {l.brl(quote(p, price))} ·{" "}
                     {t("Reserva", "Reserve", "Reserva")} {l.tether(p.reserve)}
                   </p>
                   {p.kind === "option" && (
@@ -210,9 +240,15 @@ export default function PaperTrader({
                     </p>
                   )}
                   <div className={css.flex}>
-                    <small>{p.kind === "spot" ? "Spot" : p.duration - p.elapsed + " ticks"}</small>
+                    <small>
+                      {p.kind === "perp"
+                        ? "Funding " + l.brl(-(p.funding ?? 0))
+                        : p.kind === "spot"
+                          ? "Spot"
+                          : p.duration - p.elapsed + " ticks"}
+                    </small>
                     <button onClick={() => dispatch({ type: "close", id: p.id })}>
-                      {p.kind === "spot"
+                      {p.kind === "spot" && p.buy
                         ? t("Vender lote", "Sell lot", "Vender lote")
                         : p.kind === "option"
                           ? t(
@@ -253,7 +289,8 @@ export default function PaperTrader({
                   </b>
                 </div>
                 <p>
-                  {description(p)} · {l.reason[reason]}
+                  {description(p)} · {l.reason[reason]}{" "}
+                  {p.kind === "perp" && " · Funding " + l.brl(-(p.funding ?? 0))}
                 </p>
                 <p>
                   {p.quantity * p.lot} × {l.unit(p.product)} · {l.brl(p.entry)} → {l.brl(exit)}

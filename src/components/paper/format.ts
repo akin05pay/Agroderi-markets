@@ -22,6 +22,7 @@ export function labels(lang: Lang, account: Paper | null) {
     unit: (product: Product) => unit(planningUnits[product] ?? "kg"),
     instrument: {
       spot: "Spot",
+      perp: t("Perpétuo", "Perpetual", "Perpetuo"),
       forward: t("Termo", "Forward", "Plazo"),
       option: t("Opções", "Options", "Opciones"),
       swap: "Swap",

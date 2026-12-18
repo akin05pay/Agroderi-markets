@@ -128,3 +128,33 @@ test("losses stop at virtual collateral even on a gap", () => {
   assert.equal(c.positions.length, 0)
   assert.equal(prepare(c, { ...base, kind: "future", lot: 9999 }), null)
 })
+
+import { demo, practiceKinds, quote } from "../src/lib/paper"
+import { ids } from "../src/lib/products"
+test("automatic margin is capital, never profit, for the entire catalogue", () => {
+  assert.equal(ids.length, 92)
+  for (const product of ids) {
+    const a = { ...demo(product), usdt: 0 }
+    for (const kind of practiceKinds)
+      for (const buy of [true, false])
+        for (const leverage of [1, 2, 5] as const) {
+          const b = open(a, { product, kind, buy, leverage })
+          const p = b.positions[0]
+          assert.equal(b.credits! - a.credits!, p.reserve)
+          assert.equal(b.realized, 0)
+          const c = close(b)
+          assert.equal(c.usdt, p.reserve + c.realized)
+          if (kind !== "option") assert.equal(c.realized, 0)
+        }
+  }
+})
+test("perpetual funding offsets between sides, survives restore and has no expiry", () => {
+  let a = demo("soja")
+  a = open(open(a, { kind: "perp", leverage: 5 }), { kind: "perp", buy: false })
+  for (let i = 0; i < 60; i++) a = move(a, 1)
+  const [short, long] = restorePaper(JSON.stringify(a))!.positions
+  assert.ok(long.funding! > 0)
+  assert.equal(short.funding, long.funding)
+  assert.equal(mark(long, 1000) + mark(short, 1000), 0)
+  assert.equal(quote(long, 1000), 1000 + long.basis!)
+})

@@ -92,3 +92,22 @@ test("compact phone switches derivatives and retains both trade actions", async 
   await expect(d).toContainText("Posições (2)")
   expect(await d.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
 })
+
+test("mobile ticket discloses automatic credit and keeps it out of trading profit", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto("/pt/soja?preview=trader")
+  const d = page.getByRole("dialog")
+  await d.getByLabel("Pausar preços").click()
+  await d.getByLabel("Contratos").fill("1000")
+  const buy = d.getByRole("button", { name: /^Comprar/ })
+  await expect(buy).toContainText("Crédito virtual")
+  await expect(d.getByText(/Entrada · R\$/)).toBeInViewport()
+  await buy.click()
+  await expect(d.getByRole("status")).toContainText("#1 · 1/20 abertas")
+  const account = await page.evaluate((key) => JSON.parse(sessionStorage.getItem(key)!), paperKey)
+  expect(account.realized).toBe(0)
+  expect(account.credits).toBe(account.positions[0].reserve)
+  expect(account.usdt).toBe(0)
+})

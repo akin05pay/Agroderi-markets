@@ -137,6 +137,23 @@ export default function PracticeDesk({
     setOpened(a.next)
   }
   const unit = l.unit(product)
+  const price = option ? ticket.premium : buy?.entry
+  const margin = (position: typeof buy) => {
+    if (!position) return <small>—</small>
+    const extra = position.reserve - a.usdt
+    return (
+      <>
+        <small>
+          {t("Margem", "Margin", "Margen")} · {l.tether(position.reserve)}
+        </small>
+        {extra > 0 && (
+          <small>
+            {t("Crédito virtual", "Virtual credit", "Crédito virtual")} +{l.tether(extra)}
+          </small>
+        )}
+      </>
+    )
+  }
   const productPicker = (
     <div className={css.symbol}>
       <Fruit id={product} size={32} />
@@ -257,7 +274,11 @@ export default function PracticeDesk({
                 {t("Opção", "Option", "Opción")}
                 <select
                   value={put ? "put" : "call"}
-                  onChange={(e) => setPut(e.target.value === "put")}
+                  onChange={(e) => {
+                    setPut(e.target.value === "put")
+                    setPremium("")
+                    setOpened(null)
+                  }}
                 >
                   <option value="put">Put</option>
                   <option value="call">Call</option>
@@ -296,12 +317,6 @@ export default function PracticeDesk({
               ))}
             </select>
           </label>
-          {buy && (
-            <strong>
-              {l.brl(option ? ticket.premium : buy.entry)} ·{" "}
-              {l.tether(option ? ticket.premium : buy.entry)}
-            </strong>
-          )}
         </div>
         {option && (
           <button
@@ -319,19 +334,40 @@ export default function PracticeDesk({
           </button>
         )}
         <div className={css.orders}>
+          <div className={css.execution}>
+            <strong>
+              {option ? (put ? "Put" : "Call") : l.instrument[kind]} · {volume * size} × {unit}
+            </strong>
+            <span role="status">
+              {opened !== null && "#" + opened + " · "}
+              {a.positions.length}/20 {t("abertas", "open", "abiertas")}
+            </span>
+            {buy && price ? (
+              <div>
+                {option ? t("Prêmio", "Premium", "Prima") : t("Entrada", "Entry", "Entrada")} ·{" "}
+                {l.brl(price)} ≈ {l.tether(price)}
+              </div>
+            ) : (
+              <div>
+                {a.positions.length >= 20
+                  ? t("Limite de posições", "Position limit", "Límite de posiciones")
+                  : t("Revise os valores", "Check inputs", "Revisa los valores")}
+              </div>
+            )}
+          </div>
           <button disabled={!buy} onClick={() => place(true)}>
             <span>
               <TrendingUp size={17} />
               {t("Comprar", "Buy", "Comprar")}
             </span>
-            <small>{buy ? l.tether(buy.reserve) : "—"}</small>
+            {margin(buy)}
           </button>
           <button disabled={!sell} onClick={() => place(false)}>
             <span>
               <TrendingDown size={17} />
               {t("Vender", "Sell", "Vender")}
             </span>
-            <small>{sell ? l.tether(sell.reserve) : "—"}</small>
+            {margin(sell)}
           </button>
         </div>
         {!buy && !sell && (

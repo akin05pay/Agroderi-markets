@@ -168,7 +168,17 @@ export function prepare(a: Paper, order: Ticket): Position | null {
     (perUnit * quantity * lot) / (kind === "option" && buy ? 1 : (order.leverage ?? 1)),
   )
   if (a.credits === undefined && reserve > a.usdt) return null
-  return { ...order, basis, funding: 0, entry, reserve, elapsed: 0, sum: 0, id: a.next }
+  return {
+    ...order,
+    leverage: kind === "option" && buy ? 1 : (order.leverage ?? 1),
+    basis,
+    funding: 0,
+    entry,
+    reserve,
+    elapsed: 0,
+    sum: 0,
+    id: a.next,
+  }
 }
 
 // A manual exit models immediate maturity. No time value or interest.

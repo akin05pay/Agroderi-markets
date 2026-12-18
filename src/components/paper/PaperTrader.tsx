@@ -224,7 +224,8 @@ export default function PaperTrader({
                     {l.unit(p.product)}
                   </p>
                   <p>
-                    {t("Entrada", "Entry", "Entrada")} {l.brl(p.entry)} → {l.brl(quote(p, price))} ·{" "}
+                    {t("Entrada", "Entry", "Entrada")}{" "}
+                    {l.brl(p.kind === "option" ? p.premium : p.entry)} → {l.brl(quote(p, price))} ·{" "}
                     {t("Reserva", "Reserve", "Reserva")} {l.tether(p.reserve)}
                   </p>
                   {p.kind === "option" && (
@@ -293,7 +294,8 @@ export default function PaperTrader({
                   {p.kind === "perp" && " · Funding " + l.brl(-(p.funding ?? 0))}
                 </p>
                 <p>
-                  {p.quantity * p.lot} × {l.unit(p.product)} · {l.brl(p.entry)} → {l.brl(exit)}
+                  {p.quantity * p.lot} × {l.unit(p.product)} ·{" "}
+                  {l.brl(p.kind === "option" ? p.premium : p.entry)} → {l.brl(exit)}
                 </p>
                 {p.kind === "option" && (
                   <p>

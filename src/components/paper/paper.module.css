@@ -569,3 +569,9 @@
     margin: 0;
   }
 }
+@media (max-width: 359px) {
+  .instruments {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

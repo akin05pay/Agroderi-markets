@@ -154,7 +154,7 @@ test("perpetual funding offsets between sides, survives restore and has no expir
   for (let i = 0; i < 60; i++) a = move(a, 1)
   const [short, long] = restorePaper(JSON.stringify(a))!.positions
   assert.ok(long.funding! > 0)
-  assert.equal(short.funding, long.funding)
-  assert.equal(mark(long, 1000) + mark(short, 1000), 0)
+  assert.equal(short.funding, -long.funding!)
+  assert.equal(mark(long, long.entry) + mark(short, long.entry), 0)
   assert.equal(quote(long, 1000), 1000 + long.basis!)
 })

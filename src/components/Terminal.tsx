@@ -1,4 +1,5 @@
 "use client"
+import Regional from "./Regional"
 import { useState, useEffect, useMemo } from "react"
 import { useSearchParams } from "next/navigation"
 import Link from "next/link"
@@ -268,6 +269,7 @@ export default function Terminal({ product, series, lang, demo, index }: Props) 
                   </div>
                 </section>
               ))}
+            {(view === 0 || view === 2) && <Regional key={product} product={product} lang={lang} />}
             {view === 1 && (
               <Screener
                 choose={() => go(0)}

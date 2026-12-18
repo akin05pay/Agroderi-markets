@@ -261,8 +261,9 @@ export function paperReducer(a: Paper | null, action: Action): Paper | null {
         ? {
             ...a,
             next: a.next + 1,
-            credits:
-              a.credits === undefined ? undefined : a.credits + Math.max(0, p.reserve - a.usdt),
+            ...(a.credits === undefined
+              ? {}
+              : { credits: a.credits + Math.max(0, p.reserve - a.usdt) }),
             usdt: Math.max(0, a.usdt - p.reserve),
             positions: [p, ...a.positions],
           }

@@ -199,7 +199,8 @@ export default function Reference({ product, lang, s, rate, preview, open, histo
       </div>
       {product === "ovos" && ba && s && !local && (
         <p>
-          {history.market} · {date(history.rows.at(-1)!.day)} ·{" "}
+          {history.market} · {money(history.rows.at(-1)?.cents)} / {history.unit} ·{" "}
+          {date(history.rows.at(-1)!.day)} ·{" "}
           {freshness(history.rows.at(-1)?.day, today) === 2
             ? fallback
             : t("Histórico separado", "Separate history", "Histórico separado")}
@@ -291,7 +292,10 @@ export default function Reference({ product, lang, s, rate, preview, open, histo
           )}
         </p>
       )}
-      <small>AgroDeri · RFQ Demo · {p.unit}</small>
+      <small>
+        AgroDeri · RFQ Demo · {p.unit}{" "}
+        {sample.latest && p.wholesale && " · " + date(sample.latest.day)}
+      </small>
       <div className="refbook">
         <div>
           {t("Melhor compra", "Best bid", "Mejor compra")}

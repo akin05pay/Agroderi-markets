@@ -35,6 +35,7 @@ export default function ForwardDesk({
   const rows = (a.forwards ?? []).filter((r) => r.key === placeKey(p))
   const d = depth(rows, placeKey(p))
   const spot = p.rows.find((r) => r.day === start)!
+  const first = Math.max(0, 50 - d.used)
   const avg = executable(spot.cents, d.used, Number(qty), buy)
   const lock = (a.forwards ?? []).reduce((n, r) => n + (r.state === "closed" ? 0 : r.reserve), 0)
   const pnl = (f: Forward, x: number) =>
@@ -43,7 +44,7 @@ export default function ForwardDesk({
     <div>
       <h3>
         {t(
-          "Termo · replay de atacado",
+          "Termo · simulação com boletins anteriores",
           "Forward · wholesale replay",
           "Plazo · repetición mayorista",
         )}
@@ -163,6 +164,20 @@ export default function ForwardDesk({
           "Compra y venta comparten el límite. Primeras 50 cajas ±1%, resto ±2%. Sin emisión ni transferencia de tokens.",
         )}
       </p>
+      <div className="refbook">
+        <b>{t("Caixas", "Boxes", "Cajas")}</b>
+        <b>{t("Compra", "Bid", "Compra")}</b>
+        <b>{t("Venda", "Ask", "Venta")}</b>
+        {[first, d.available - first].map((n, i) =>
+          n > 0 ? (
+            <div key={i} style={{ display: "contents" }}>
+              <span>{n}</span>
+              <span>{brl(executable(spot.cents, i * 50, 1, false)!)}</span>
+              <span>{brl(executable(spot.cents, i * 50, 1, true)!)}</span>
+            </div>
+          ) : null,
+        )}
+      </div>
       <p>
         {t("Saldo livre", "Available", "Disponible")} {tether(a.usdt)} ·{" "}
         {t("Margem RFQ total", "Total RFQ margin", "Margen RFQ total")} {tether(lock)} · Trader Demo{" "}
@@ -174,6 +189,12 @@ export default function ForwardDesk({
             {f.buy ? t("Compra", "Buy", "Compra") : t("Venda", "Sell", "Venta")} · {date(f.start)} →{" "}
             {date(f.due)} · {f.quantity} × {brl(f.entry)}
           </strong>
+          <p>
+            {t("Relógio do cenário", "Scenario clock", "Reloj del escenario")} ·{" "}
+            {date(f.state === "open" ? f.start : f.due)} · {t("Aceite", "Accepted", "Aceptación")}{" "}
+            {new Date(f.acceptedAt).toLocaleString(locale(lang).code, { timeZone: p.zone })} (
+            {p.zone}) · 1 USDT = R$ {currency(f.rate)}
+          </p>
           {f.state === "closed" ? (
             <p>
               {t("Liquidado", "Settled", "Liquidado")} · ({brl(f.exit!)} − {brl(f.entry)}) ×{" "}

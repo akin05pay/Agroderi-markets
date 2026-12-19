@@ -27,7 +27,10 @@ export default function ReportForm({
   )
   useEffect(() => {
     fetch(api)
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw Error()
+        return r.json()
+      })
       .then((data) => {
         setRows(data.local ? JSON.parse(localStorage.getItem(key) ?? "[]") : data.rows)
         setMode(data.local ? "local" : "server")

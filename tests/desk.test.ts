@@ -83,3 +83,16 @@ test("reports stay private, deduplicated and audited in PostgreSQL", async () =>
     await pg.close()
   }
 })
+
+test("sell RFQ and corrected release use exact series, restore without a second settlement", () => {
+  const a = demo("tomate")
+  const q = request(a, p, start.day, last.day, 4, false, "short")!
+  const b = accept(a, p, q, new Date().toISOString())
+  assert.equal(advance(b, salvador("ovos")!, q.id), b)
+  const pending = advance(b, { ...p, rows: [start] }, q.id)
+  assert.equal(pending.forwards![0].state, "pending")
+  const c = advance(pending, p, q.id)
+  assert.equal(c.realized, Math.max(-q.reserve, 4 * (q.entry - last.cents)))
+  const saved = restorePaper(JSON.stringify(c))!
+  assert.equal(advance(saved, p, q.id), saved)
+})

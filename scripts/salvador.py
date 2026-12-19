@@ -71,6 +71,7 @@ def refresh(path=FILE, fetch=download):
     if not urls:
         raise ValueError("No bulletin links")
     failures = []
+    valid = 0
     for link in reversed(urls[:8]):
         url = urljoin(INDEX, link)
         try:
@@ -80,6 +81,7 @@ def refresh(path=FILE, fetch=download):
             text = subprocess.run(["pdftotext", "-layout", "-", "-"], input=pdf,
                                   stdout=subprocess.PIPE, check=True, timeout=15).stdout.decode()
             rows = parse(text, url, datetime.now(timezone.utc))
+            valid += 1
             history = merge(history, rows)
             print(url, [(r["day"], r["product"], r["cents"], r["unit"]) for r in rows])
             if len(rows) != len(ITEMS):
@@ -87,12 +89,15 @@ def refresh(path=FILE, fetch=download):
         except (ValueError, OSError, subprocess.SubprocessError) as exc:
             print(url, exc)
             failures.append(url)
+    if not valid:
+        raise RuntimeError(f"No valid bulletin: {failures}")
     if history:
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(history, ensure_ascii=False, indent=2)+"\n")
         tmp.replace(path)
     if failures:
-        raise RuntimeError(f"Check {failures}")
+        print("Falha parcial ou total. Dados válidos preservados.", failures)
+
 
 
 if __name__ == "__main__":

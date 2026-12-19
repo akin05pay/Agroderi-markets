@@ -16,7 +16,7 @@ export type Place = {
 }
 export function salvador(product: Product): Place | null {
   const revisions = archive.filter((r) => r.product === product)
-  const r = revisions.at(-1)
+  const r = revisions.sort((a, b) => a.day.localeCompare(b.day)).at(-1)
   if (!r) return null
   const days = new Map(revisions.map((x) => [x.day, x]))
   const rows = Array.from(days.values())
@@ -41,7 +41,7 @@ export function freshness(day: string | undefined, today: string) {
     !day ||
     day.length !== 10 ||
     day > today ||
-    Date.parse(today) - Date.parse(day) > 7 * 86400000
+    Date.parse(today) - Date.parse(day) >= 7 * 86400000
   )
     return 2
   return day === today ? 0 : 1
@@ -66,6 +66,7 @@ export const forwardSchema = z.object({
   entry: positive,
   reserve: positive,
   acceptedAt: z.string(),
+  rate: z.number().positive(),
   state: z.enum(["open", "pending", "closed"]),
   exit: positive.optional(),
   pnl: z.int().optional(),
@@ -108,6 +109,7 @@ export function request(
     entry,
     reserve: entry * quantity,
     acceptedAt: "",
+    rate: a.usdtRate,
     state: "open",
   }
 }
@@ -118,6 +120,7 @@ export function accept(a: Paper, p: Place, f: Forward, instant: string): Paper {
     !q ||
     book.some((x) => x.id === f.id) ||
     q.key !== f.key ||
+    q.rate !== f.rate ||
     q.entry !== f.entry ||
     q.reserve !== f.reserve
   )

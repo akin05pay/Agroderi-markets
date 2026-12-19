@@ -27,3 +27,17 @@ test("eggs and Salvador tomato · phone replay and private report", async ({ pag
   await expect(ref).toContainText("Índice pendente")
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
 })
+
+test("AKIN draft shows evidence gap and converts only known quantities", async ({ page }) => {
+  for (const [product, expected] of [
+    ["ovos", "÷ 30"],
+    ["tomate", "Sem peso líquido exato"],
+  ]) {
+    await page.goto("/pt/" + product)
+    const panel = page.locator(".akin-pilot")
+    await panel.locator("summary").click()
+    await expect(panel).toContainText(expected)
+    await expect(panel).toContainText("0/2")
+    await expect(panel).toContainText("Cálculo suspenso")
+  }
+})

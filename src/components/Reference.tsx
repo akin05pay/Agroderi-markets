@@ -1,3 +1,4 @@
+import AkinPilot from "./AkinPilot"
 import { useEffect, useState } from "react"
 import { nameOf, type Product, type Lang, type Series } from "@/lib/market"
 import { locale } from "@/lib/locale"
@@ -274,6 +275,7 @@ export default function Reference({ product, lang, s, rate, preview, open, histo
               </p>
             )}
           </details>
+          <AkinPilot p={p} lang={lang} month={today.slice(0,7)} />
         </div>
       </div>
       {rate && (

@@ -1,4 +1,5 @@
 "use client"
+import Reference from "./Reference"
 import Regional from "./Regional"
 import { useState, useEffect, useMemo } from "react"
 import { useSearchParams } from "next/navigation"
@@ -228,6 +229,23 @@ export default function Terminal({ product, series, lang, demo, index }: Props) 
         </div>
         <div className="workspace">
           <div className="stack">
+            {view === 0 && s && (
+              <div className="desk-launch">
+                <TradeButton lang={lang} open={openPreview} />
+              </div>
+            )}
+            {view === 0 && (
+              <Reference
+                key={selected + ":" + params.has("series")}
+                historical={params.has("series")}
+                s={s}
+                product={product}
+                lang={lang}
+                rate={usdt.rate}
+                preview={preview}
+                open={() => openPreview("trader")}
+              />
+            )}
             {view === 0 &&
               (s ? (
                 <QuoteChart

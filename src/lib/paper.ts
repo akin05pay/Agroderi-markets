@@ -1,4 +1,5 @@
 // Standalone practice exchange. No external quotes, payments, wallet providers or order routes.
+import { forwardSchema } from "./desk"
 import { z } from "zod"
 import { ids, type Product } from "./products"
 import { instruments } from "./contracts"
@@ -60,6 +61,7 @@ const transfer = z.object({
 const account = z
   .object({
     credits: balance.optional(),
+    forwards: z.array(forwardSchema).optional(),
     cash: balance,
     agd: balance,
     usdt: balance,

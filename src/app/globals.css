@@ -1383,3 +1383,135 @@ footer {
     padding-block: 4px;
   }
 }
+.reference {
+  font-size: 13px;
+  color: #b7c7d6;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.reference p {
+  margin: 5px 0;
+}
+.reference strong,
+.reference h3 {
+  font-size: 16px;
+  color: #f3f8fa;
+  font-weight: 620;
+}
+.reference h3,
+.reference form,
+.reference details {
+  margin-top: 12px;
+}
+.reference button,
+.reference input,
+.reference select {
+  border: 1px solid #344959;
+  border-radius: 8px;
+  min-height: 41px;
+  padding: 8px 10px;
+  max-width: 100%;
+  background: #142330;
+  color: #effafe;
+}
+.reference button:disabled {
+  opacity: 0.45;
+}
+.reference button:hover,
+.reference select:hover {
+  border-color: #3ecfa2;
+}
+.reference a,
+.reference summary {
+  color: #5bdec0;
+  cursor: pointer;
+}
+.reference .refhead,
+.reference .actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.reference .fields,
+.refgrid,
+.refbook {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.refgrid > div,
+.reference article {
+  background: #0b131d;
+  border: 1px solid #263846;
+  border-radius: 10px;
+  padding: 12px;
+  margin-block: 6px;
+}
+.refgrid strong {
+  display: block;
+  font-size: 18px;
+  margin: 4px 0;
+}
+.refgrid small {
+  font-size: 12px;
+}
+.refbook {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  font-size: 12px;
+}
+.refbook b {
+  display: block;
+  font-size: 15px;
+  color: #f2f5fa;
+}
+.refbook div:first-child b {
+  color: #36dca9;
+}
+.refbook div:nth-child(2) b {
+  color: #ff8499;
+}
+.reference .actions button {
+  flex: 1 1 155px;
+  font-weight: 600;
+}
+.reference .actions button:first-child,
+.reference article button {
+  background: #36dca9;
+  color: #052b23;
+}
+.reference input,
+.reference label,
+.reference .fields select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .refgrid {
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin: 6px 0;
+  }
+  .reference .fields {
+    grid-template-columns: 1fr;
+  }
+  .reference input,
+  .reference select {
+    font-size: 16px;
+  }
+  .refbook b {
+    font-size: 13px;
+  }
+  .reference .actions button {
+    flex-basis: 100%;
+  }
+}
+.stack:has(.large) .desk-launch {
+  display: none;
+}
+.desk-launch > div {
+  justify-content: flex-start;
+}

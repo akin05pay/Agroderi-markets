@@ -333,6 +333,44 @@ export default function PracticeDesk({
             )}
           </button>
         )}
+        {buy && sell && (
+          <details className={css.risk}>
+            <summary>
+              {t(
+                "Exposição, custos e cenários",
+                "Exposure, costs and scenarios",
+                "Exposición, costos y escenarios",
+              )}
+            </summary>
+            <p>
+              {t("Valor de referência", "Underlying value", "Valor de referencia")}{" "}
+              {l.tether(current * size * volume)} · {t("Taxas", "Fees", "Comisiones")} 0 ·{" "}
+              {t("Custo do prêmio", "Premium cost", "Costo de prima")}{" "}
+              {l.tether(option ? ticket.premium * volume : 0)}
+            </p>
+            <p>
+              {t("Margem de compra / venda", "Buy / sell margin", "Margen de compra / venta")}{" "}
+              {l.tether(buy.reserve)} / {l.tether(sell.reserve)}
+            </p>
+            <p>
+              {t(
+                "Resultado compra / venda se encerrar no primeiro tick, sem funding.",
+                "Buy / sell P&L on first tick exit, no funding.",
+                "Resultado compra / venta al primer tick, sin funding.",
+              )}
+            </p>
+            {[-5, 5].map((delta) => {
+              const next = Math.max(1, Math.min(100_000_000, current + delta))
+              const result = (pos: NonNullable<typeof buy>) =>
+                l.tether(mark({ ...pos, elapsed: 1, sum: next }, next))
+              return (
+                <p key={delta}>
+                  {l.brl(next)} → {result(buy)} / {result(sell)}
+                </p>
+              )
+            })}
+          </details>
+        )}
         <div className={css.orders}>
           <div className={css.execution}>
             <strong>

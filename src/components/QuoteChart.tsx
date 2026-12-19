@@ -157,6 +157,12 @@ export default function QuoteChart({
               )}
             </label>
           </div>
+          <small>
+            {t("Série histórica", "Historical series", "Serie histórica")} · {s.source} ·{" "}
+            {l.date(p[0])}{" "}
+            {Date.now() - Date.parse(p[0]) > 7 * 86400000 &&
+              t("· Sem referência recente", "· No recent reference", "· Sin referencia reciente")}
+          </small>
           <div className="price-line">
             <strong>R$ {num(p[1])}</strong>
             <span>/ {unit(s.unit)}</span>
@@ -309,7 +315,7 @@ export default function QuoteChart({
               {frequency}
             </span>
           )}
-          <TradeButton lang={lang} open={preview} />
+          {large && <TradeButton lang={lang} open={preview} />}
         </div>
       </section>
       <Analysis s={s} points={points} lang={lang} />

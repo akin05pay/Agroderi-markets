@@ -597,3 +597,11 @@
 .orders button small {
   font-size: 11px;
 }
+.risk {
+  margin-top: 12px;
+  font-size: 13px;
+}
+.risk summary {
+  cursor: pointer;
+  color: var(--green);
+}

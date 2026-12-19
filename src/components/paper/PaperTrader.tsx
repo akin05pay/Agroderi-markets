@@ -74,7 +74,9 @@ export default function PaperTrader({
   }, [a])
   const positions = a?.positions ?? []
   const current = (p: Position) => lastTick(a!.markets[p.product]!)
-  const reserved = positions.reduce((sum, p) => sum + p.reserve, 0)
+  const reserved =
+    positions.reduce((sum, p) => sum + p.reserve, 0) +
+    (a?.forwards ?? []).reduce((sum, p) => sum + (p.state === "closed" ? 0 : p.reserve), 0)
   const pending = positions.reduce((sum, p) => sum + mark(p, current(p)), 0)
   const description = (p: Position) =>
     "#" +

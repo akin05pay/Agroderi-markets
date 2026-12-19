@@ -33,3 +33,13 @@ Em **Negociar contrato**, aceite as datas sugeridas ou escolha dois boletins. Se
 O livro RFQ e o Trader Demo usam a mesma conta de sessão em centavos de real. Créditos virtuais completam margem sem compor o resultado. Reiniciar o treino também limpa as RFQs. A mesa tem 100 caixas de capacidade compartilhada entre compra e venda e 40 em tesouraria separada por ativo. As primeiras 50 têm spread de 1% por lado, as demais de 2%. O preço médio é arredondado ao centavo. A obrigação bloqueia capacidade, sem criar tokens ou alterar o estoque total. Não existe roteamento, pool AMM, RLP, clearing externo ou custódia. AGD é apenas a unidade utilitária legada do treino.
 
 O simulador de contratos e RFQ física anterior permanece em Negociações. O Trader Demo tradicional mantém preços aleatórios, spot, termo, futuros por ajuste acumulado, swap fixo contra média, opções pelo intrínseco menos prêmio e perpétuo com funding. Os cenários de risco ilustram o primeiro tick. Só a nova RFQ de termo usa os boletins de Salvador. Não há ajuste diário real, ordem externa ou emissão.
+
+## Rotina de revisão no GitHub
+
+O fluxo Boletins de Salvador para revisão é independente do script de sincronização. Ao entrar na branch padrão com Actions habilitado, solicita uma coleta às 19h30 UTC, 16h30 em Salvador, e aceita execução manual. A execução usa somente leitura no repositório e guarda o JSON por 30 dias nos artefatos do GitHub. Compare com data/salvador.json e revise as diferenças em PR antes de atualizar o site. Cada execução parte do histórico versionado. O artefato não é uma base permanente.
+
+## Minuta AKIN v0.2
+
+A leitura física de sete dias continua separada do cálculo mensal proposto. O painel Metodologia proposta distingue quantas linhas existem no mês e quantos grupos foram validados. Os boletins SDE-BA estão em revisão. Ainda não há um conjunto de evidências independentes validadas conectado ao painel. A embalagem de ovos admite uma equivalência física por dúzia. A faixa de peso do tomate impede o preço por kg sem pesagem exata.
+
+O módulo src/lib/akinPilot.ts recebe apenas dados normalizados por célula, mês, grupo e operação original. O chamador precisa verificar a documentação, o calendário de fechamento, a independência, as condições comerciais, a especificação, a unidade e o cadastro trimestral. O piloto retém extremos e suspende a apuração quando faltam mínimos. Ainda não há recurso de revisão manual dos extremos nem publicação de cesta nacional. Os exemplos de cálculo nos testes são sintéticos. Nem os relatos locais nem negociações simuladas alimentam o piloto.
